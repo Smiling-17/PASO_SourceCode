@@ -1,0 +1,50 @@
+{
+  "model_name": "PASO",
+  "implementation_name": "PASO no spline",
+  "architecture_schema_version": 1,
+  "primary_size": "M",
+  "trainable_parameters": 8118,
+  "frozen_parameters": 0,
+  "registered_buffer_values": 0,
+  "fixed_analysis_coefficients": 0,
+  "spline_branch_physically_present": false,
+  "curve_channels": [
+    "normalized_voltage",
+    "normalized_capacity",
+    "delta_voltage",
+    "delta_capacity",
+    "dQ_dV"
+  ],
+  "context_dimension": 21,
+  "primary_variant": "full",
+  "canonical_ablation_variants": [
+    "no_warp",
+    "no_local",
+    "fixed_gain",
+    "no_recovery"
+  ],
+  "additional_diagnostic_variants": [
+    "observation_only",
+    "dynamics_only",
+    "no_context",
+    "no_gate_supervision"
+  ],
+  "objective": {
+    "name": "PASO-4",
+    "schema_version": 1,
+    "components": [
+      "estimation",
+      "observation",
+      "dynamics",
+      "gate"
+    ],
+    "maximum_weights": {
+      "estimation": 1.0,
+      "observation": 0.25,
+      "dynamics": 0.5,
+      "gate": 0.05
+    },
+    "gate_warmup_epochs": 10,
+    "beta_nll": 0.5
+  }
+}

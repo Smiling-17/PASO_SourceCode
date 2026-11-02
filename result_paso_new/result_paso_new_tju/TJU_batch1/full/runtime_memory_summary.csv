@@ -1,0 +1,21 @@
+metric,value,unit,description
+training_time,5115.927665898,s,"Wall-clock time for the training loop, including validation at each epoch."
+training_time,5115927.665898,ms,Same training time converted to milliseconds.
+pure_training_time,4792.3787127199985,s,"Wall-clock time spent in training epochs only, excluding validation calls."
+validation_during_training_time,323.4739283700046,s,Sum of validation inference time measured during model selection.
+final_valid_inference_time,9.252856045999579,s,Wall-clock time for final validation prediction and metric computation.
+test_inference_time,36.77681026300161,s,Wall-clock time for final test prediction and metric computation.
+test_inference_time,36776.81026300161,ms,Same final test inference time converted to milliseconds.
+training_peak_allocated_memory_total,0.0,MB,Sum of peak CUDA allocated memory across visible GPUs during training.
+training_peak_reserved_memory_total,0.0,MB,Sum of peak CUDA reserved memory across visible GPUs during training.
+training_peak_allocated_memory_max_device,0.0,MB,Largest single-GPU peak allocated memory during training.
+training_peak_reserved_memory_max_device,0.0,MB,Largest single-GPU peak reserved memory during training.
+test_peak_allocated_memory_total,0.0,MB,Sum of peak CUDA allocated memory across visible GPUs during final test.
+test_peak_reserved_memory_total,0.0,MB,Sum of peak CUDA reserved memory across visible GPUs during final test.
+training_process_rss_at_snapshot,759.6484375,MB,Host-process resident memory measured immediately after training; not a peak RSS.
+test_process_rss_at_snapshot,786.17578125,MB,Host-process resident memory measured immediately after test inference; not a peak RSS.
+trainable_parameters,8118,count,Number of trainable model parameters.
+fp32_model_kib,31.7109375,KiB,Serialized tensor storage estimate in FP32.
+int8_storage_estimate_kib,7.927734375,KiB,Int8 parameter-storage estimate; not an accuracy benchmark.
+combined_macs_estimate,435012,MAC,Counted module MACs plus the analytical monotone-warp estimate for batch 1.
+cpu_batch1_latency_mean_ms,7.5637149601425335,ms,Mean CPU latency with batch size 1 and one PyTorch thread.

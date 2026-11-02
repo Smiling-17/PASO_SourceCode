@@ -1,0 +1,338 @@
+{
+  "by_task": {
+    "current_estimation": {
+      "overall": {
+        "method": "nonparametric cluster bootstrap by battery",
+        "task": "current_estimation",
+        "seed": 42,
+        "resamples": 1000,
+        "confidence": 0.95,
+        "battery_count": 2,
+        "metrics": {
+          "MAE": {
+            "bootstrap_mean": 0.01040089355162257,
+            "lower": 0.0035993473439276972,
+            "upper": 0.01698077493180523
+          },
+          "MAPE": {
+            "bootstrap_mean": 0.011607810860937555,
+            "lower": 0.003862838461722828,
+            "upper": 0.019100371835083004
+          },
+          "MSE": {
+            "bootstrap_mean": 0.00036086837305082523,
+            "lower": 2.422727703998506e-05,
+            "upper": 0.0006865382151434987
+          },
+          "RMSE": {
+            "bootstrap_mean": 0.017335401763458755,
+            "lower": 0.004922121193142755,
+            "upper": 0.026201874267759905
+          },
+          "macro_battery_RMSE": {
+            "bootstrap_mean": 0.015583277483525946,
+            "lower": 0.004922121193142755,
+            "upper": 0.026201874267759905
+          },
+          "macro_domain_RMSE": {
+            "bootstrap_mean": 0.017335401763458755,
+            "lower": 0.004922121193142755,
+            "upper": 0.026201874267759905
+          }
+        }
+      },
+      "by_domain": {
+        "XJTU_batch0": {
+          "method": "nonparametric cluster bootstrap by battery",
+          "task": "current_estimation",
+          "seed": 42,
+          "resamples": 1000,
+          "confidence": 0.95,
+          "battery_count": 2,
+          "metrics": {
+            "MAE": {
+              "bootstrap_mean": 0.01040089355162257,
+              "lower": 0.0035993473439276972,
+              "upper": 0.01698077493180523
+            },
+            "MAPE": {
+              "bootstrap_mean": 0.011607810860937555,
+              "lower": 0.003862838461722828,
+              "upper": 0.019100371835083004
+            },
+            "MSE": {
+              "bootstrap_mean": 0.00036086837305082523,
+              "lower": 2.422727703998506e-05,
+              "upper": 0.0006865382151434987
+            },
+            "RMSE": {
+              "bootstrap_mean": 0.017335401763458755,
+              "lower": 0.004922121193142755,
+              "upper": 0.026201874267759905
+            },
+            "macro_battery_RMSE": {
+              "bootstrap_mean": 0.015583277483525946,
+              "lower": 0.004922121193142755,
+              "upper": 0.026201874267759905
+            },
+            "macro_domain_RMSE": {
+              "bootstrap_mean": 0.017335401763458755,
+              "lower": 0.004922121193142755,
+              "upper": 0.026201874267759905
+            }
+          }
+        }
+      }
+    },
+    "next_assimilation": {
+      "overall": {
+        "method": "nonparametric cluster bootstrap by battery",
+        "task": "next_assimilation",
+        "seed": 42,
+        "resamples": 1000,
+        "confidence": 0.95,
+        "battery_count": 2,
+        "metrics": {
+          "MAE": {
+            "bootstrap_mean": 0.010434066010581857,
+            "lower": 0.003478071206732641,
+            "upper": 0.01716336245184013
+          },
+          "MAPE": {
+            "bootstrap_mean": 0.011687612533829007,
+            "lower": 0.003768617976240396,
+            "upper": 0.019348524221864796
+          },
+          "MSE": {
+            "bootstrap_mean": 0.00036102879709087285,
+            "lower": 1.7846987643317747e-05,
+            "upper": 0.0006930261884261968
+          },
+          "RMSE": {
+            "bootstrap_mean": 0.017194139427739986,
+            "lower": 0.0042245695216575315,
+            "upper": 0.026325390565501525
+          },
+          "macro_battery_RMSE": {
+            "bootstrap_mean": 0.01529708086462337,
+            "lower": 0.0042245695216575315,
+            "upper": 0.026325390565501525
+          },
+          "macro_domain_RMSE": {
+            "bootstrap_mean": 0.017194139427739986,
+            "lower": 0.0042245695216575315,
+            "upper": 0.026325390565501525
+          }
+        }
+      },
+      "by_domain": {
+        "XJTU_batch0": {
+          "method": "nonparametric cluster bootstrap by battery",
+          "task": "next_assimilation",
+          "seed": 42,
+          "resamples": 1000,
+          "confidence": 0.95,
+          "battery_count": 2,
+          "metrics": {
+            "MAE": {
+              "bootstrap_mean": 0.010434066010581857,
+              "lower": 0.003478071206732641,
+              "upper": 0.01716336245184013
+            },
+            "MAPE": {
+              "bootstrap_mean": 0.011687612533829007,
+              "lower": 0.003768617976240396,
+              "upper": 0.019348524221864796
+            },
+            "MSE": {
+              "bootstrap_mean": 0.00036102879709087285,
+              "lower": 1.7846987643317747e-05,
+              "upper": 0.0006930261884261968
+            },
+            "RMSE": {
+              "bootstrap_mean": 0.017194139427739986,
+              "lower": 0.0042245695216575315,
+              "upper": 0.026325390565501525
+            },
+            "macro_battery_RMSE": {
+              "bootstrap_mean": 0.01529708086462337,
+              "lower": 0.0042245695216575315,
+              "upper": 0.026325390565501525
+            },
+            "macro_domain_RMSE": {
+              "bootstrap_mean": 0.017194139427739986,
+              "lower": 0.0042245695216575315,
+              "upper": 0.026325390565501525
+            }
+          }
+        }
+      }
+    },
+    "one_step_prior": {
+      "overall": {
+        "method": "nonparametric cluster bootstrap by battery",
+        "task": "one_step_prior",
+        "seed": 42,
+        "resamples": 1000,
+        "confidence": 0.95,
+        "battery_count": 2,
+        "metrics": {
+          "MAE": {
+            "bootstrap_mean": 0.010671145940452438,
+            "lower": 0.0034853989564919774,
+            "upper": 0.017622706855965117
+          },
+          "MAPE": {
+            "bootstrap_mean": 0.01196150942890472,
+            "lower": 0.003768129692720191,
+            "upper": 0.019887863984269526
+          },
+          "MSE": {
+            "bootstrap_mean": 0.00038522049568432293,
+            "lower": 1.7972620782639073e-05,
+            "upper": 0.000740499630779136
+          },
+          "RMSE": {
+            "bootstrap_mean": 0.01773452399819302,
+            "lower": 0.004239412787478836,
+            "upper": 0.027212122864251807
+          },
+          "macro_battery_RMSE": {
+            "bootstrap_mean": 0.015748740535942093,
+            "lower": 0.004239412787478836,
+            "upper": 0.027212122864251807
+          },
+          "macro_domain_RMSE": {
+            "bootstrap_mean": 0.01773452399819302,
+            "lower": 0.004239412787478836,
+            "upper": 0.027212122864251807
+          }
+        }
+      },
+      "by_domain": {
+        "XJTU_batch0": {
+          "method": "nonparametric cluster bootstrap by battery",
+          "task": "one_step_prior",
+          "seed": 42,
+          "resamples": 1000,
+          "confidence": 0.95,
+          "battery_count": 2,
+          "metrics": {
+            "MAE": {
+              "bootstrap_mean": 0.010671145940452438,
+              "lower": 0.0034853989564919774,
+              "upper": 0.017622706855965117
+            },
+            "MAPE": {
+              "bootstrap_mean": 0.01196150942890472,
+              "lower": 0.003768129692720191,
+              "upper": 0.019887863984269526
+            },
+            "MSE": {
+              "bootstrap_mean": 0.00038522049568432293,
+              "lower": 1.7972620782639073e-05,
+              "upper": 0.000740499630779136
+            },
+            "RMSE": {
+              "bootstrap_mean": 0.01773452399819302,
+              "lower": 0.004239412787478836,
+              "upper": 0.027212122864251807
+            },
+            "macro_battery_RMSE": {
+              "bootstrap_mean": 0.015748740535942093,
+              "lower": 0.004239412787478836,
+              "upper": 0.027212122864251807
+            },
+            "macro_domain_RMSE": {
+              "bootstrap_mean": 0.01773452399819302,
+              "lower": 0.004239412787478836,
+              "upper": 0.027212122864251807
+            }
+          }
+        }
+      }
+    }
+  },
+  "overall": {
+    "method": "nonparametric cluster bootstrap by battery",
+    "task": "current_estimation",
+    "seed": 42,
+    "resamples": 1000,
+    "confidence": 0.95,
+    "battery_count": 2,
+    "metrics": {
+      "MAE": {
+        "bootstrap_mean": 0.01040089355162257,
+        "lower": 0.0035993473439276972,
+        "upper": 0.01698077493180523
+      },
+      "MAPE": {
+        "bootstrap_mean": 0.011607810860937555,
+        "lower": 0.003862838461722828,
+        "upper": 0.019100371835083004
+      },
+      "MSE": {
+        "bootstrap_mean": 0.00036086837305082523,
+        "lower": 2.422727703998506e-05,
+        "upper": 0.0006865382151434987
+      },
+      "RMSE": {
+        "bootstrap_mean": 0.017335401763458755,
+        "lower": 0.004922121193142755,
+        "upper": 0.026201874267759905
+      },
+      "macro_battery_RMSE": {
+        "bootstrap_mean": 0.015583277483525946,
+        "lower": 0.004922121193142755,
+        "upper": 0.026201874267759905
+      },
+      "macro_domain_RMSE": {
+        "bootstrap_mean": 0.017335401763458755,
+        "lower": 0.004922121193142755,
+        "upper": 0.026201874267759905
+      }
+    }
+  },
+  "by_domain": {
+    "XJTU_batch0": {
+      "method": "nonparametric cluster bootstrap by battery",
+      "task": "current_estimation",
+      "seed": 42,
+      "resamples": 1000,
+      "confidence": 0.95,
+      "battery_count": 2,
+      "metrics": {
+        "MAE": {
+          "bootstrap_mean": 0.01040089355162257,
+          "lower": 0.0035993473439276972,
+          "upper": 0.01698077493180523
+        },
+        "MAPE": {
+          "bootstrap_mean": 0.011607810860937555,
+          "lower": 0.003862838461722828,
+          "upper": 0.019100371835083004
+        },
+        "MSE": {
+          "bootstrap_mean": 0.00036086837305082523,
+          "lower": 2.422727703998506e-05,
+          "upper": 0.0006865382151434987
+        },
+        "RMSE": {
+          "bootstrap_mean": 0.017335401763458755,
+          "lower": 0.004922121193142755,
+          "upper": 0.026201874267759905
+        },
+        "macro_battery_RMSE": {
+          "bootstrap_mean": 0.015583277483525946,
+          "lower": 0.004922121193142755,
+          "upper": 0.026201874267759905
+        },
+        "macro_domain_RMSE": {
+          "bootstrap_mean": 0.017335401763458755,
+          "lower": 0.004922121193142755,
+          "upper": 0.026201874267759905
+        }
+      }
+    }
+  }
+}

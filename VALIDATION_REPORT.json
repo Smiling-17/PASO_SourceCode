@@ -1,0 +1,424 @@
+{
+  "status": "PASS",
+  "verification": "Copy checksums, Python AST syntax, JSON decoding, NPY headers and lengths, checkpoint ZIP CRC, split battery disjointness, prediction columns/finite SOH/counts, and source fingerprint. No training, inference, evaluation or plotting executed.",
+  "copied_files_verified": 1336,
+  "copied_bytes": 652183803,
+  "checks": {
+    "json": 451,
+    "python": 29,
+    "checkpoint_zip": 50,
+    "npy": 400,
+    "prediction_csv": 150
+  },
+  "source_fingerprint_sha256": "b37416988f7cc76586ed23da9ad06b3cbda0e987c2460f0cb6a4161126c29c7c",
+  "runs": [
+    {
+      "path": "result_paso_new/result_paso_new_mit/fixed_gain",
+      "dataset": "MIT",
+      "batch": 0,
+      "variant": "fixed_gain",
+      "parameters": 8118,
+      "current_RMSE": 0.0071000553041054085
+    },
+    {
+      "path": "result_paso_new/result_paso_new_mit/full",
+      "dataset": "MIT",
+      "batch": 0,
+      "variant": "full",
+      "parameters": 8118,
+      "current_RMSE": 0.006839360382289589
+    },
+    {
+      "path": "result_paso_new/result_paso_new_mit/no_local",
+      "dataset": "MIT",
+      "batch": 0,
+      "variant": "no_local",
+      "parameters": 8118,
+      "current_RMSE": 0.007876691405847049
+    },
+    {
+      "path": "result_paso_new/result_paso_new_mit/no_recovery",
+      "dataset": "MIT",
+      "batch": 0,
+      "variant": "no_recovery",
+      "parameters": 8118,
+      "current_RMSE": 0.00672086605036252
+    },
+    {
+      "path": "result_paso_new/result_paso_new_mit/no_warp",
+      "dataset": "MIT",
+      "batch": 0,
+      "variant": "no_warp",
+      "parameters": 8118,
+      "current_RMSE": 0.006028792377233354
+    },
+    {
+      "path": "result_paso_new/result_paso_new_tju/TJU_batch0/fixed_gain",
+      "dataset": "TJU",
+      "batch": 0,
+      "variant": "fixed_gain",
+      "parameters": 8118,
+      "current_RMSE": 0.00816535767896823
+    },
+    {
+      "path": "result_paso_new/result_paso_new_tju/TJU_batch0/full",
+      "dataset": "TJU",
+      "batch": 0,
+      "variant": "full",
+      "parameters": 8118,
+      "current_RMSE": 0.008098555611841907
+    },
+    {
+      "path": "result_paso_new/result_paso_new_tju/TJU_batch0/no_local",
+      "dataset": "TJU",
+      "batch": 0,
+      "variant": "no_local",
+      "parameters": 8118,
+      "current_RMSE": 0.006653105965818918
+    },
+    {
+      "path": "result_paso_new/result_paso_new_tju/TJU_batch0/no_recovery",
+      "dataset": "TJU",
+      "batch": 0,
+      "variant": "no_recovery",
+      "parameters": 8118,
+      "current_RMSE": 0.008438625065547814
+    },
+    {
+      "path": "result_paso_new/result_paso_new_tju/TJU_batch0/no_warp",
+      "dataset": "TJU",
+      "batch": 0,
+      "variant": "no_warp",
+      "parameters": 8118,
+      "current_RMSE": 0.008145428263581259
+    },
+    {
+      "path": "result_paso_new/result_paso_new_tju/TJU_batch1/fixed_gain",
+      "dataset": "TJU",
+      "batch": 1,
+      "variant": "fixed_gain",
+      "parameters": 8118,
+      "current_RMSE": 0.0053756907061721934
+    },
+    {
+      "path": "result_paso_new/result_paso_new_tju/TJU_batch1/full",
+      "dataset": "TJU",
+      "batch": 1,
+      "variant": "full",
+      "parameters": 8118,
+      "current_RMSE": 0.0054214744907739075
+    },
+    {
+      "path": "result_paso_new/result_paso_new_tju/TJU_batch1/no_local",
+      "dataset": "TJU",
+      "batch": 1,
+      "variant": "no_local",
+      "parameters": 8118,
+      "current_RMSE": 0.0034734910824293997
+    },
+    {
+      "path": "result_paso_new/result_paso_new_tju/TJU_batch1/no_recovery",
+      "dataset": "TJU",
+      "batch": 1,
+      "variant": "no_recovery",
+      "parameters": 8118,
+      "current_RMSE": 0.004557933093207791
+    },
+    {
+      "path": "result_paso_new/result_paso_new_tju/TJU_batch1/no_warp",
+      "dataset": "TJU",
+      "batch": 1,
+      "variant": "no_warp",
+      "parameters": 8118,
+      "current_RMSE": 0.006186867134576462
+    },
+    {
+      "path": "result_paso_new/result_paso_new_tju/TJU_batch2/fixed_gain",
+      "dataset": "TJU",
+      "batch": 2,
+      "variant": "fixed_gain",
+      "parameters": 8118,
+      "current_RMSE": 0.01751189991678829
+    },
+    {
+      "path": "result_paso_new/result_paso_new_tju/TJU_batch2/full",
+      "dataset": "TJU",
+      "batch": 2,
+      "variant": "full",
+      "parameters": 8118,
+      "current_RMSE": 0.017005714244207114
+    },
+    {
+      "path": "result_paso_new/result_paso_new_tju/TJU_batch2/no_local",
+      "dataset": "TJU",
+      "batch": 2,
+      "variant": "no_local",
+      "parameters": 8118,
+      "current_RMSE": 0.017135328085890876
+    },
+    {
+      "path": "result_paso_new/result_paso_new_tju/TJU_batch2/no_recovery",
+      "dataset": "TJU",
+      "batch": 2,
+      "variant": "no_recovery",
+      "parameters": 8118,
+      "current_RMSE": 0.01745099057023095
+    },
+    {
+      "path": "result_paso_new/result_paso_new_tju/TJU_batch2/no_warp",
+      "dataset": "TJU",
+      "batch": 2,
+      "variant": "no_warp",
+      "parameters": 8118,
+      "current_RMSE": 0.01705233953795942
+    },
+    {
+      "path": "result_paso_new/result_paso_new_xjtu/XJTU_batch0/fixed_gain",
+      "dataset": "XJTU",
+      "batch": 0,
+      "variant": "fixed_gain",
+      "parameters": 8118,
+      "current_RMSE": 0.019108808013716123
+    },
+    {
+      "path": "result_paso_new/result_paso_new_xjtu/XJTU_batch0/full",
+      "dataset": "XJTU",
+      "batch": 0,
+      "variant": "full",
+      "parameters": 8118,
+      "current_RMSE": 0.019923998008682973
+    },
+    {
+      "path": "result_paso_new/result_paso_new_xjtu/XJTU_batch0/no_local",
+      "dataset": "XJTU",
+      "batch": 0,
+      "variant": "no_local",
+      "parameters": 8118,
+      "current_RMSE": 0.019009810117581058
+    },
+    {
+      "path": "result_paso_new/result_paso_new_xjtu/XJTU_batch0/no_recovery",
+      "dataset": "XJTU",
+      "batch": 0,
+      "variant": "no_recovery",
+      "parameters": 8118,
+      "current_RMSE": 0.019659080458324672
+    },
+    {
+      "path": "result_paso_new/result_paso_new_xjtu/XJTU_batch0/no_warp",
+      "dataset": "XJTU",
+      "batch": 0,
+      "variant": "no_warp",
+      "parameters": 8118,
+      "current_RMSE": 0.019858248928491164
+    },
+    {
+      "path": "result_paso_new/result_paso_new_xjtu/XJTU_batch1/fixed_gain",
+      "dataset": "XJTU",
+      "batch": 1,
+      "variant": "fixed_gain",
+      "parameters": 8118,
+      "current_RMSE": 0.006980081720679316
+    },
+    {
+      "path": "result_paso_new/result_paso_new_xjtu/XJTU_batch1/full",
+      "dataset": "XJTU",
+      "batch": 1,
+      "variant": "full",
+      "parameters": 8118,
+      "current_RMSE": 0.008260272788362898
+    },
+    {
+      "path": "result_paso_new/result_paso_new_xjtu/XJTU_batch1/no_local",
+      "dataset": "XJTU",
+      "batch": 1,
+      "variant": "no_local",
+      "parameters": 8118,
+      "current_RMSE": 0.008715882643973348
+    },
+    {
+      "path": "result_paso_new/result_paso_new_xjtu/XJTU_batch1/no_recovery",
+      "dataset": "XJTU",
+      "batch": 1,
+      "variant": "no_recovery",
+      "parameters": 8118,
+      "current_RMSE": 0.006671893425005919
+    },
+    {
+      "path": "result_paso_new/result_paso_new_xjtu/XJTU_batch1/no_warp",
+      "dataset": "XJTU",
+      "batch": 1,
+      "variant": "no_warp",
+      "parameters": 8118,
+      "current_RMSE": 0.008170234868787506
+    },
+    {
+      "path": "result_paso_new/result_paso_new_xjtu/XJTU_batch2/fixed_gain",
+      "dataset": "XJTU",
+      "batch": 2,
+      "variant": "fixed_gain",
+      "parameters": 8118,
+      "current_RMSE": 0.01836026750791559
+    },
+    {
+      "path": "result_paso_new/result_paso_new_xjtu/XJTU_batch2/full",
+      "dataset": "XJTU",
+      "batch": 2,
+      "variant": "full",
+      "parameters": 8118,
+      "current_RMSE": 0.020135102929928764
+    },
+    {
+      "path": "result_paso_new/result_paso_new_xjtu/XJTU_batch2/no_local",
+      "dataset": "XJTU",
+      "batch": 2,
+      "variant": "no_local",
+      "parameters": 8118,
+      "current_RMSE": 0.01911147401120175
+    },
+    {
+      "path": "result_paso_new/result_paso_new_xjtu/XJTU_batch2/no_recovery",
+      "dataset": "XJTU",
+      "batch": 2,
+      "variant": "no_recovery",
+      "parameters": 8118,
+      "current_RMSE": 0.02167730380252345
+    },
+    {
+      "path": "result_paso_new/result_paso_new_xjtu/XJTU_batch2/no_warp",
+      "dataset": "XJTU",
+      "batch": 2,
+      "variant": "no_warp",
+      "parameters": 8118,
+      "current_RMSE": 0.02010636696839421
+    },
+    {
+      "path": "result_paso_new/result_paso_new_xjtu/XJTU_batch3/fixed_gain",
+      "dataset": "XJTU",
+      "batch": 3,
+      "variant": "fixed_gain",
+      "parameters": 8118,
+      "current_RMSE": 0.020438894302962217
+    },
+    {
+      "path": "result_paso_new/result_paso_new_xjtu/XJTU_batch3/full",
+      "dataset": "XJTU",
+      "batch": 3,
+      "variant": "full",
+      "parameters": 8118,
+      "current_RMSE": 0.02110705076186984
+    },
+    {
+      "path": "result_paso_new/result_paso_new_xjtu/XJTU_batch3/no_local",
+      "dataset": "XJTU",
+      "batch": 3,
+      "variant": "no_local",
+      "parameters": 8118,
+      "current_RMSE": 0.022377308946058376
+    },
+    {
+      "path": "result_paso_new/result_paso_new_xjtu/XJTU_batch3/no_recovery",
+      "dataset": "XJTU",
+      "batch": 3,
+      "variant": "no_recovery",
+      "parameters": 8118,
+      "current_RMSE": 0.019957235971802326
+    },
+    {
+      "path": "result_paso_new/result_paso_new_xjtu/XJTU_batch3/no_warp",
+      "dataset": "XJTU",
+      "batch": 3,
+      "variant": "no_warp",
+      "parameters": 8118,
+      "current_RMSE": 0.021100873379525622
+    },
+    {
+      "path": "result_paso_new/result_paso_new_xjtu/XJTU_batch4/fixed_gain",
+      "dataset": "XJTU",
+      "batch": 4,
+      "variant": "fixed_gain",
+      "parameters": 8118,
+      "current_RMSE": 0.008686039747381758
+    },
+    {
+      "path": "result_paso_new/result_paso_new_xjtu/XJTU_batch4/full",
+      "dataset": "XJTU",
+      "batch": 4,
+      "variant": "full",
+      "parameters": 8118,
+      "current_RMSE": 0.008418628172882355
+    },
+    {
+      "path": "result_paso_new/result_paso_new_xjtu/XJTU_batch4/no_local",
+      "dataset": "XJTU",
+      "batch": 4,
+      "variant": "no_local",
+      "parameters": 8118,
+      "current_RMSE": 0.008279135760697874
+    },
+    {
+      "path": "result_paso_new/result_paso_new_xjtu/XJTU_batch4/no_recovery",
+      "dataset": "XJTU",
+      "batch": 4,
+      "variant": "no_recovery",
+      "parameters": 8118,
+      "current_RMSE": 0.010411793597564554
+    },
+    {
+      "path": "result_paso_new/result_paso_new_xjtu/XJTU_batch4/no_warp",
+      "dataset": "XJTU",
+      "batch": 4,
+      "variant": "no_warp",
+      "parameters": 8118,
+      "current_RMSE": 0.008424725378282028
+    },
+    {
+      "path": "result_paso_new/result_paso_new_xjtu/XJTU_batch5/fixed_gain",
+      "dataset": "XJTU",
+      "batch": 5,
+      "variant": "fixed_gain",
+      "parameters": 8118,
+      "current_RMSE": 0.0151056002265756
+    },
+    {
+      "path": "result_paso_new/result_paso_new_xjtu/XJTU_batch5/full",
+      "dataset": "XJTU",
+      "batch": 5,
+      "variant": "full",
+      "parameters": 8118,
+      "current_RMSE": 0.015157520394313295
+    },
+    {
+      "path": "result_paso_new/result_paso_new_xjtu/XJTU_batch5/no_local",
+      "dataset": "XJTU",
+      "batch": 5,
+      "variant": "no_local",
+      "parameters": 8118,
+      "current_RMSE": 0.015693402154000804
+    },
+    {
+      "path": "result_paso_new/result_paso_new_xjtu/XJTU_batch5/no_recovery",
+      "dataset": "XJTU",
+      "batch": 5,
+      "variant": "no_recovery",
+      "parameters": 8118,
+      "current_RMSE": 0.023504673293776857
+    },
+    {
+      "path": "result_paso_new/result_paso_new_xjtu/XJTU_batch5/no_warp",
+      "dataset": "XJTU",
+      "batch": 5,
+      "variant": "no_warp",
+      "parameters": 8118,
+      "current_RMSE": 0.015175543614820411
+    }
+  ],
+  "errors": [],
+  "limitations": [
+    "Checkpoint tensors were not loaded into the model; archive validation only.",
+    "Raw datasets are not bundled; original config paths must be adapted to local data.",
+    "Only existing figure scripts are supplied, not a complete figure-build pipeline.",
+    "Original suite runner includes HUST; use single-domain entry point for paper experiments.",
+    "No software license selected by packaging."
+  ]
+}

@@ -1,0 +1,621 @@
+{
+  "integrity_schema_version": 2,
+  "evaluation_schema_version": 2,
+  "experiment": "single",
+  "requested_dataset": "XJTU",
+  "holdout_dataset": null,
+  "split_mode": "battery",
+  "split_seed": 42,
+  "training_seed": 42,
+  "paper_split_manifest": {
+    "provided": false,
+    "mapping_certified": false
+  },
+  "source_domains": [
+    "XJTU_batch2"
+  ],
+  "target_domains": [],
+  "domains": {
+    "XJTU_batch2": {
+      "family": "XJTU",
+      "domain_id": 0,
+      "effective_role": "source",
+      "cache_path": "/kaggle/working/paso_no_spline_cache_xjtu/xjtu_curve_cache_rawcsv_batch2_L100.pt",
+      "dataset_info": {
+        "batch_index": 2,
+        "batch_dir": "Batch-3",
+        "batch_name": "R2.5",
+        "protocol": "2C charge and variable discharge to 2.5 V",
+        "nominal_capacity_ah": 2.0,
+        "label_cycle_policy": "all cycles",
+        "voltage_window": [
+          4.0,
+          4.2
+        ],
+        "current_window_A": [
+          0.1,
+          0.5
+        ],
+        "cache_provenance": {
+          "schema_version": 1,
+          "extractor": "PASO.no_spline.XJTU",
+          "extractor_version": 2,
+          "raw_root_resolved": "/kaggle/input/datasets/tiendung17/xjtu-dataset-csv/XJTU_csv_full",
+          "hash_mode": "sha256",
+          "source_file_count": 16,
+          "source_manifest_sha256": "2dafae051db2c2d78d321036c6cfe5dbf3d9ad6e5c1210318e05515bce969d93",
+          "parameter_sha256": "b96b8556e348dc185dc3e3e75ba1d88885b3e84830e1051c4c15b2deca07caf5",
+          "parameters": {
+            "batch_index": 2,
+            "current_window_A": [
+              0.1,
+              0.5
+            ],
+            "curve_len": 100,
+            "input_format": "raw_csv_full",
+            "max_batteries": null,
+            "reference_cycle": 10,
+            "valid_soh_range": [
+              0.5,
+              1.2
+            ],
+            "voltage_window": [
+              4.0,
+              4.2
+            ]
+          },
+          "source_manifest": [
+            {
+              "relative_path": "cycle_summary/Batch-3/R2.5_battery-1_cycle_summary.csv",
+              "size_bytes": 99033,
+              "mtime_ns": 1785599052423273868,
+              "content_sha256": "3957b3cb22c31427a4d884d6c698b92f164037f108f5dd6d3f5a20e55b51a1d8"
+            },
+            {
+              "relative_path": "cycle_summary/Batch-3/R2.5_battery-2_cycle_summary.csv",
+              "size_bytes": 92342,
+              "mtime_ns": 1785599052477400320,
+              "content_sha256": "88b1a7d0e58e42856a1efc6bc85793fcc4a5c5fd298263312a30cab58a1dbfd8"
+            },
+            {
+              "relative_path": "cycle_summary/Batch-3/R2.5_battery-3_cycle_summary.csv",
+              "size_bytes": 111545,
+              "mtime_ns": 1785599052530869034,
+              "content_sha256": "d10d0be1c35292728d8bcbb55cb700ec6b2469ca38d2533eeb00f3f9d42398e3"
+            },
+            {
+              "relative_path": "cycle_summary/Batch-3/R2.5_battery-4_cycle_summary.csv",
+              "size_bytes": 93234,
+              "mtime_ns": 1785599052471086767,
+              "content_sha256": "ddcb9d38da2bdd6761c52993184a8e2bb077fd3ae6d4e2937f6320e1bcfc1361"
+            },
+            {
+              "relative_path": "cycle_summary/Batch-3/R2.5_battery-5_cycle_summary.csv",
+              "size_bytes": 94051,
+              "mtime_ns": 1785599052593464169,
+              "content_sha256": "72a2aabab01eee8eb5b03a018ce23fddd5381ee24e7ef451e25e0acf1d0f207d"
+            },
+            {
+              "relative_path": "cycle_summary/Batch-3/R2.5_battery-6_cycle_summary.csv",
+              "size_bytes": 90651,
+              "mtime_ns": 1785599052467866369,
+              "content_sha256": "575c33710629ac1aa296457e46ac38ecd991aac65cfdb1a169a607e713d0ca8f"
+            },
+            {
+              "relative_path": "cycle_summary/Batch-3/R2.5_battery-7_cycle_summary.csv",
+              "size_bytes": 88193,
+              "mtime_ns": 1785599052390023524,
+              "content_sha256": "696c2b64603fc1a1eba622025863b8a283e09e0438221f520a5a3c922930720c"
+            },
+            {
+              "relative_path": "cycle_summary/Batch-3/R2.5_battery-8_cycle_summary.csv",
+              "size_bytes": 103214,
+              "mtime_ns": 1785599052530957698,
+              "content_sha256": "e0ff253e61d2fc26b21c094b13f8344f15b718d2385007756a70a34bf44285d4"
+            },
+            {
+              "relative_path": "raw_points/Batch-3/R2.5_battery-1_raw_points.csv",
+              "size_bytes": 433140889,
+              "mtime_ns": 1785599103888161147,
+              "content_sha256": "4ebee838e3be39496ed2082ad433956e39421ee40d8c7db6ffe8edd1e74e75d8"
+            },
+            {
+              "relative_path": "raw_points/Batch-3/R2.5_battery-2_raw_points.csv",
+              "size_bytes": 409291212,
+              "mtime_ns": 1785599102203317744,
+              "content_sha256": "ac3b5c95ebaeeb572d74fdc87c547018cf808ad2d3cf0e4485c9130cb1ca2581"
+            },
+            {
+              "relative_path": "raw_points/Batch-3/R2.5_battery-3_raw_points.csv",
+              "size_bytes": 498881446,
+              "mtime_ns": 1785599100249786642,
+              "content_sha256": "25ea428bfd93f2b11abd9ed30004e9d329b3a0a3ff5dcb88ded8bb6a8ab0e2f0"
+            },
+            {
+              "relative_path": "raw_points/Batch-3/R2.5_battery-4_raw_points.csv",
+              "size_bytes": 414183736,
+              "mtime_ns": 1785599101154456178,
+              "content_sha256": "b88224379357a1393ba779f8eb027976a3e30e566e218897babee2a422263629"
+            },
+            {
+              "relative_path": "raw_points/Batch-3/R2.5_battery-5_raw_points.csv",
+              "size_bytes": 418816401,
+              "mtime_ns": 1785599086560094796,
+              "content_sha256": "c4002ca80d844e4b85970022e5b0cf197bd7cfb6f94f95c6a5fe497d15925a23"
+            },
+            {
+              "relative_path": "raw_points/Batch-3/R2.5_battery-6_raw_points.csv",
+              "size_bytes": 407603774,
+              "mtime_ns": 1785599098916078363,
+              "content_sha256": "144366fbfc14d52ca798993f1bd01e0e996f2fbe56eb47de9d19ff662c3089bc"
+            },
+            {
+              "relative_path": "raw_points/Batch-3/R2.5_battery-7_raw_points.csv",
+              "size_bytes": 394511663,
+              "mtime_ns": 1785599094985666247,
+              "content_sha256": "2c646478e74a1c36c446109a96ebc5a85542f3100a5a135fca2e13e09777def2"
+            },
+            {
+              "relative_path": "raw_points/Batch-3/R2.5_battery-8_raw_points.csv",
+              "size_bytes": 460008685,
+              "mtime_ns": 1785599103029806944,
+              "content_sha256": "1655014f6b9f77bf694c2e7474d146aeee0ec0a3c23c6c059d5436f68686c558"
+            }
+          ]
+        },
+        "cohort_filter_audit": {
+          "policy": "Fixed SOH cohort thresholds are applied before splitting and are fully counted.",
+          "totals": {
+            "cycles_in_source": 4616,
+            "cycles_eligible_by_protocol": 4616,
+            "cycles_with_extractable_window": 4616,
+            "rejected_nonfinite_soh": 0,
+            "rejected_soh_below_min": 0,
+            "rejected_soh_above_max": 0,
+            "accepted_cycles": 4616
+          },
+          "by_battery": {
+            "Batch-3__R2.5_battery-1": {
+              "cycles_in_source": 592,
+              "cycles_eligible_by_protocol": 592,
+              "cycles_with_extractable_window": 592,
+              "rejected_nonfinite_soh": 0,
+              "rejected_soh_below_min": 0,
+              "rejected_soh_above_max": 0,
+              "accepted_cycles": 592
+            },
+            "Batch-3__R2.5_battery-2": {
+              "cycles_in_source": 552,
+              "cycles_eligible_by_protocol": 552,
+              "cycles_with_extractable_window": 552,
+              "rejected_nonfinite_soh": 0,
+              "rejected_soh_below_min": 0,
+              "rejected_soh_above_max": 0,
+              "accepted_cycles": 552
+            },
+            "Batch-3__R2.5_battery-3": {
+              "cycles_in_source": 667,
+              "cycles_eligible_by_protocol": 667,
+              "cycles_with_extractable_window": 667,
+              "rejected_nonfinite_soh": 0,
+              "rejected_soh_below_min": 0,
+              "rejected_soh_above_max": 0,
+              "accepted_cycles": 667
+            },
+            "Batch-3__R2.5_battery-4": {
+              "cycles_in_source": 557,
+              "cycles_eligible_by_protocol": 557,
+              "cycles_with_extractable_window": 557,
+              "rejected_nonfinite_soh": 0,
+              "rejected_soh_below_min": 0,
+              "rejected_soh_above_max": 0,
+              "accepted_cycles": 557
+            },
+            "Batch-3__R2.5_battery-5": {
+              "cycles_in_source": 562,
+              "cycles_eligible_by_protocol": 562,
+              "cycles_with_extractable_window": 562,
+              "rejected_nonfinite_soh": 0,
+              "rejected_soh_below_min": 0,
+              "rejected_soh_above_max": 0,
+              "accepted_cycles": 562
+            },
+            "Batch-3__R2.5_battery-6": {
+              "cycles_in_source": 542,
+              "cycles_eligible_by_protocol": 542,
+              "cycles_with_extractable_window": 542,
+              "rejected_nonfinite_soh": 0,
+              "rejected_soh_below_min": 0,
+              "rejected_soh_above_max": 0,
+              "accepted_cycles": 542
+            },
+            "Batch-3__R2.5_battery-7": {
+              "cycles_in_source": 527,
+              "cycles_eligible_by_protocol": 527,
+              "cycles_with_extractable_window": 527,
+              "rejected_nonfinite_soh": 0,
+              "rejected_soh_below_min": 0,
+              "rejected_soh_above_max": 0,
+              "accepted_cycles": 527
+            },
+            "Batch-3__R2.5_battery-8": {
+              "cycles_in_source": 617,
+              "cycles_eligible_by_protocol": 617,
+              "cycles_with_extractable_window": 617,
+              "rejected_nonfinite_soh": 0,
+              "rejected_soh_below_min": 0,
+              "rejected_soh_above_max": 0,
+              "accepted_cycles": 617
+            }
+          }
+        }
+      },
+      "split": {
+        "train": [
+          "Batch-3__R2.5_battery-1",
+          "Batch-3__R2.5_battery-2",
+          "Batch-3__R2.5_battery-3",
+          "Batch-3__R2.5_battery-6",
+          "Batch-3__R2.5_battery-7"
+        ],
+        "valid": [
+          "Batch-3__R2.5_battery-5"
+        ],
+        "test": [
+          "Batch-3__R2.5_battery-4",
+          "Batch-3__R2.5_battery-8"
+        ],
+        "test_rule_fallback_used": false,
+        "paper_mapping_certified": true,
+        "mode": "battery",
+        "paper_test_compatibility": "deterministic released filename digit rule",
+        "validation_protocol": "battery-disjoint"
+      },
+      "sample_counts": {
+        "train": 2875,
+        "valid": 561,
+        "test": 1172
+      },
+      "sample_identities": {
+        "train": {
+          "count": 2875,
+          "battery_ids": [
+            "Batch-3__R2.5_battery-1",
+            "Batch-3__R2.5_battery-2",
+            "Batch-3__R2.5_battery-3",
+            "Batch-3__R2.5_battery-6",
+            "Batch-3__R2.5_battery-7"
+          ],
+          "sha256": "61cc24f8e96bc7d8fe697e1fec7368120d93345571ed9eedb2e323fc374da091",
+          "preview": [
+            "Batch-3__R2.5_battery-1|0|1",
+            "Batch-3__R2.5_battery-1|100|101",
+            "Batch-3__R2.5_battery-1|101|102",
+            "Batch-3__R2.5_battery-1|102|103",
+            "Batch-3__R2.5_battery-1|103|104"
+          ]
+        },
+        "valid": {
+          "count": 561,
+          "battery_ids": [
+            "Batch-3__R2.5_battery-5"
+          ],
+          "sha256": "a9da87567490e28c80f96858a4e48aaf263cdc0dc31b17c7fb3bb493e11cbcf1",
+          "preview": [
+            "Batch-3__R2.5_battery-5|0|1",
+            "Batch-3__R2.5_battery-5|100|101",
+            "Batch-3__R2.5_battery-5|101|102",
+            "Batch-3__R2.5_battery-5|102|103",
+            "Batch-3__R2.5_battery-5|103|104"
+          ]
+        },
+        "test": {
+          "count": 1172,
+          "battery_ids": [
+            "Batch-3__R2.5_battery-4",
+            "Batch-3__R2.5_battery-8"
+          ],
+          "sha256": "3b5552de519f2773bcf70dedc88c5b4cc02c46d4de764a2b3bfb7eaea7f8089e",
+          "preview": [
+            "Batch-3__R2.5_battery-4|0|1",
+            "Batch-3__R2.5_battery-4|100|101",
+            "Batch-3__R2.5_battery-4|101|102",
+            "Batch-3__R2.5_battery-4|102|103",
+            "Batch-3__R2.5_battery-4|103|104"
+          ]
+        }
+      },
+      "original_split_leakage_audit": {
+        "sample_overlap_counts": {
+          "train_valid": 0,
+          "train_test": 0,
+          "valid_test": 0
+        },
+        "battery_overlap_counts": {
+          "train_valid": 0,
+          "train_test": 0,
+          "valid_test": 0
+        },
+        "endpoint_overlap": {
+          "train_valid": {
+            "count": 0,
+            "fraction_of_left": 0.0,
+            "fraction_of_right": 0.0,
+            "examples": []
+          },
+          "train_test": {
+            "count": 0,
+            "fraction_of_left": 0.0,
+            "fraction_of_right": 0.0,
+            "examples": []
+          },
+          "valid_test": {
+            "count": 0,
+            "fraction_of_left": 0.0,
+            "fraction_of_right": 0.0,
+            "examples": []
+          }
+        },
+        "input_history_overlap": {
+          "train_valid": {
+            "count": 0,
+            "fraction_of_left": 0.0,
+            "fraction_of_right": 0.0,
+            "examples": []
+          },
+          "train_test": {
+            "count": 0,
+            "fraction_of_left": 0.0,
+            "fraction_of_right": 0.0,
+            "examples": []
+          },
+          "valid_test": {
+            "count": 0,
+            "fraction_of_left": 0.0,
+            "fraction_of_right": 0.0,
+            "examples": []
+          }
+        },
+        "phase_endpoint_counts": {
+          "train": 2880,
+          "valid": 562,
+          "test": 1174
+        },
+        "phase_input_position_counts": {
+          "train": 2880,
+          "valid": 562,
+          "test": 1174
+        },
+        "battery_disjoint": true,
+        "endpoint_disjoint": true,
+        "input_history_disjoint": true,
+        "primary_claim_eligible": true
+      },
+      "leakage_audit": {
+        "sample_overlap_counts": {
+          "train_valid": 0,
+          "train_test": 0,
+          "valid_test": 0
+        },
+        "battery_overlap_counts": {
+          "train_valid": 0,
+          "train_test": 0,
+          "valid_test": 0
+        },
+        "endpoint_overlap": {
+          "train_valid": {
+            "count": 0,
+            "fraction_of_left": 0.0,
+            "fraction_of_right": 0.0,
+            "examples": []
+          },
+          "train_test": {
+            "count": 0,
+            "fraction_of_left": 0.0,
+            "fraction_of_right": 0.0,
+            "examples": []
+          },
+          "valid_test": {
+            "count": 0,
+            "fraction_of_left": 0.0,
+            "fraction_of_right": 0.0,
+            "examples": []
+          }
+        },
+        "input_history_overlap": {
+          "train_valid": {
+            "count": 0,
+            "fraction_of_left": 0.0,
+            "fraction_of_right": 0.0,
+            "examples": []
+          },
+          "train_test": {
+            "count": 0,
+            "fraction_of_left": 0.0,
+            "fraction_of_right": 0.0,
+            "examples": []
+          },
+          "valid_test": {
+            "count": 0,
+            "fraction_of_left": 0.0,
+            "fraction_of_right": 0.0,
+            "examples": []
+          }
+        },
+        "phase_endpoint_counts": {
+          "train": 2880,
+          "valid": 562,
+          "test": 1174
+        },
+        "phase_input_position_counts": {
+          "train": 2880,
+          "valid": 562,
+          "test": 1174
+        },
+        "battery_disjoint": true,
+        "endpoint_disjoint": true,
+        "input_history_disjoint": true,
+        "primary_claim_eligible": true
+      },
+      "cohort_filter_audit_by_phase": {
+        "target_dependent_filtering_applied": true,
+        "policy": "Fixed SOH cohort filtering is performed before splitting; numeric extractor counters are summed over the unique batteries assigned to each phase.",
+        "by_phase": {
+          "train": {
+            "battery_ids": [
+              "Batch-3__R2.5_battery-1",
+              "Batch-3__R2.5_battery-2",
+              "Batch-3__R2.5_battery-3",
+              "Batch-3__R2.5_battery-6",
+              "Batch-3__R2.5_battery-7"
+            ],
+            "totals": {
+              "cycles_in_source": 2880,
+              "cycles_eligible_by_protocol": 2880,
+              "cycles_with_extractable_window": 2880,
+              "rejected_nonfinite_soh": 0,
+              "rejected_soh_below_min": 0,
+              "rejected_soh_above_max": 0,
+              "accepted_cycles": 2880
+            },
+            "batteries_without_filter_counters": []
+          },
+          "valid": {
+            "battery_ids": [
+              "Batch-3__R2.5_battery-5"
+            ],
+            "totals": {
+              "cycles_in_source": 562,
+              "cycles_eligible_by_protocol": 562,
+              "cycles_with_extractable_window": 562,
+              "rejected_nonfinite_soh": 0,
+              "rejected_soh_below_min": 0,
+              "rejected_soh_above_max": 0,
+              "accepted_cycles": 562
+            },
+            "batteries_without_filter_counters": []
+          },
+          "test": {
+            "battery_ids": [
+              "Batch-3__R2.5_battery-4",
+              "Batch-3__R2.5_battery-8"
+            ],
+            "totals": {
+              "cycles_in_source": 1174,
+              "cycles_eligible_by_protocol": 1174,
+              "cycles_with_extractable_window": 1174,
+              "rejected_nonfinite_soh": 0,
+              "rejected_soh_below_min": 0,
+              "rejected_soh_above_max": 0,
+              "accepted_cycles": 1174
+            },
+            "batteries_without_filter_counters": []
+          }
+        }
+      },
+      "effective_test_uses_all_target_pairs": false
+    }
+  },
+  "aggregate_counts": {
+    "train": 2875,
+    "valid": 561,
+    "test": 1172
+  },
+  "normalization_source_domains": [
+    "XJTU_batch2"
+  ],
+  "context_dim": 21,
+  "training_sampler": {
+    "enabled": true,
+    "method": "inverse-domain x inverse-sqrt-battery x inverse-sqrt-SOH-bin",
+    "soh_bin_width": 0.02,
+    "weight_min": 0.5975382539219438,
+    "weight_max": 5.441650014114733,
+    "domain_sample_counts": {
+      "0": 2875
+    },
+    "battery_strata": 5,
+    "soh_strata": 13
+  },
+  "leakage_audit": {
+    "XJTU_batch2": {
+      "sample_overlap_counts": {
+        "train_valid": 0,
+        "train_test": 0,
+        "valid_test": 0
+      },
+      "battery_overlap_counts": {
+        "train_valid": 0,
+        "train_test": 0,
+        "valid_test": 0
+      },
+      "endpoint_overlap": {
+        "train_valid": {
+          "count": 0,
+          "fraction_of_left": 0.0,
+          "fraction_of_right": 0.0,
+          "examples": []
+        },
+        "train_test": {
+          "count": 0,
+          "fraction_of_left": 0.0,
+          "fraction_of_right": 0.0,
+          "examples": []
+        },
+        "valid_test": {
+          "count": 0,
+          "fraction_of_left": 0.0,
+          "fraction_of_right": 0.0,
+          "examples": []
+        }
+      },
+      "input_history_overlap": {
+        "train_valid": {
+          "count": 0,
+          "fraction_of_left": 0.0,
+          "fraction_of_right": 0.0,
+          "examples": []
+        },
+        "train_test": {
+          "count": 0,
+          "fraction_of_left": 0.0,
+          "fraction_of_right": 0.0,
+          "examples": []
+        },
+        "valid_test": {
+          "count": 0,
+          "fraction_of_left": 0.0,
+          "fraction_of_right": 0.0,
+          "examples": []
+        }
+      },
+      "phase_endpoint_counts": {
+        "train": 2880,
+        "valid": 562,
+        "test": 1174
+      },
+      "phase_input_position_counts": {
+        "train": 2880,
+        "valid": 562,
+        "test": 1174
+      },
+      "battery_disjoint": true,
+      "endpoint_disjoint": true,
+      "input_history_disjoint": true,
+      "primary_claim_eligible": true
+    }
+  },
+  "primary_claim_eligible": true,
+  "primary_claim_ineligibility_reasons": [],
+  "paper_comparison_eligible": false,
+  "paper_comparison_scope": "Paper test-battery mapping only. Validation is battery-disjoint and may differ from a reference implementation that used sample-level validation.",
+  "paper_comparison_ineligibility_reasons": [
+    "split_mode_is_not_paper"
+  ],
+  "lodo_guarantees": {
+    "target_used_for_normalization": false,
+    "target_used_for_pretraining": null,
+    "target_used_for_model_selection": null,
+    "target_used_for_calibration": null
+  }
+}

@@ -1,0 +1,1410 @@
+{
+  "integrity_schema_version": 2,
+  "evaluation_schema_version": 2,
+  "experiment": "single",
+  "requested_dataset": "TJU",
+  "holdout_dataset": null,
+  "split_mode": "battery",
+  "split_seed": 42,
+  "training_seed": 42,
+  "paper_split_manifest": {
+    "provided": false,
+    "mapping_certified": false
+  },
+  "source_domains": [
+    "TJU_batch1"
+  ],
+  "target_domains": [],
+  "domains": {
+    "TJU_batch1": {
+      "family": "TJU",
+      "domain_id": 0,
+      "effective_role": "source",
+      "cache_path": "/kaggle/working/paso_no_spline_cache_tju/tju_curve_cache_batch1_L100.pt",
+      "dataset_info": {
+        "batch_index": 1,
+        "batch_dir": "Dataset_2_NCM_battery",
+        "nominal_capacity_ah": 3.5,
+        "cache_provenance": {
+          "schema_version": 1,
+          "extractor": "PASO.no_spline.TJU",
+          "extractor_version": 2,
+          "raw_root_resolved": "/kaggle/input/datasets/smiling17/tju-dataset-csv/TJU",
+          "hash_mode": "sha256",
+          "source_file_count": 55,
+          "source_manifest_sha256": "ce2ac09f655f179f502e1b749d5c3aeb6f5d5945675697400329ca1bf7e6396a",
+          "parameter_sha256": "d368df4ca7bf5a680dd7afc0f8507a9edc66741d0a6362ce8b9d38a81d9d2881",
+          "parameters": {
+            "batch_index": 1,
+            "current_window_mA": [
+              100.0,
+              500.0
+            ],
+            "curve_len": 100,
+            "max_batteries": null,
+            "valid_soh_range": [
+              0.5,
+              1.2
+            ],
+            "voltage_window": [
+              3.4,
+              3.6
+            ]
+          },
+          "source_manifest": [
+            {
+              "relative_path": "Dataset_2_NCM_battery/CY25-05_1-1.csv",
+              "size_bytes": 16450837,
+              "mtime_ns": 1785602738728065283,
+              "content_sha256": "95989cd6566276b33471cd18956cc28da4fa7f9331ff5694642ea36cc8ef55a1"
+            },
+            {
+              "relative_path": "Dataset_2_NCM_battery/CY25-05_1-10.csv",
+              "size_bytes": 17905989,
+              "mtime_ns": 1785602739514012994,
+              "content_sha256": "bef7ad705c3c50635409f12f63d3f9a369d29a1b76adefe70bd9ce3d0b0afb51"
+            },
+            {
+              "relative_path": "Dataset_2_NCM_battery/CY25-05_1-11.csv",
+              "size_bytes": 18108806,
+              "mtime_ns": 1785602739556359273,
+              "content_sha256": "e6d7d778ddab4f90b59b8284928c7d47744588e2d4bc8d3b8598e40f500a84f1"
+            },
+            {
+              "relative_path": "Dataset_2_NCM_battery/CY25-05_1-12.csv",
+              "size_bytes": 19487457,
+              "mtime_ns": 1785602740060881399,
+              "content_sha256": "2ef5b53e7a1fe2608816cff0e4abb14ebfc6e893b412f6830482f199d7fd2d94"
+            },
+            {
+              "relative_path": "Dataset_2_NCM_battery/CY25-05_1-13.csv",
+              "size_bytes": 36282440,
+              "mtime_ns": 1785602748088405214,
+              "content_sha256": "76ae05a3abe63b1fd0406ade8ce3778a99c929cf6f8aee08acca5a71de5a8948"
+            },
+            {
+              "relative_path": "Dataset_2_NCM_battery/CY25-05_1-14.csv",
+              "size_bytes": 3828406,
+              "mtime_ns": 1785602730994475804,
+              "content_sha256": "f1ced9a884a6c4dacf7676b6f3fde5487c2b385618df10fc96d863169fd8da86"
+            },
+            {
+              "relative_path": "Dataset_2_NCM_battery/CY25-05_1-15.csv",
+              "size_bytes": 27237724,
+              "mtime_ns": 1785602743851151018,
+              "content_sha256": "235a47a7862e6452b41697422a983c8278aaac4cce25ac81467ac2ce5f89e8d3"
+            },
+            {
+              "relative_path": "Dataset_2_NCM_battery/CY25-05_1-16.csv",
+              "size_bytes": 30387353,
+              "mtime_ns": 1785602745243549686,
+              "content_sha256": "924ae4771ea13336bf31bec1954089c39c93aa0491e070790006bb4bd2776234"
+            },
+            {
+              "relative_path": "Dataset_2_NCM_battery/CY25-05_1-17.csv",
+              "size_bytes": 28856296,
+              "mtime_ns": 1785602744588680351,
+              "content_sha256": "89affd6b1560f8a73dfb31bb4abad34c23df25960e31c470c181675986f20d8a"
+            },
+            {
+              "relative_path": "Dataset_2_NCM_battery/CY25-05_1-18.csv",
+              "size_bytes": 16492717,
+              "mtime_ns": 1785602738892516042,
+              "content_sha256": "823923b8112069d5f361581062635c6c1ad8fd329c20a54f1c78719af15a052f"
+            },
+            {
+              "relative_path": "Dataset_2_NCM_battery/CY25-05_1-19.csv",
+              "size_bytes": 16519095,
+              "mtime_ns": 1785602738892374851,
+              "content_sha256": "309a2a8bebd18fb26e320ea18f6d5ccacd04f793a0ba77446bd3045d6ab4eecb"
+            },
+            {
+              "relative_path": "Dataset_2_NCM_battery/CY25-05_1-2.csv",
+              "size_bytes": 16640683,
+              "mtime_ns": 1785602731177534887,
+              "content_sha256": "1220b3ee38447df8268c3b8466db25d7527ac392108a95a5df7b1c4428dc0f7b"
+            },
+            {
+              "relative_path": "Dataset_2_NCM_battery/CY25-05_1-20.csv",
+              "size_bytes": 16470924,
+              "mtime_ns": 1785602738766730184,
+              "content_sha256": "257e08468e72fff6493856c12fb284fc6d088fc32a3891373399b1e86abb67d8"
+            },
+            {
+              "relative_path": "Dataset_2_NCM_battery/CY25-05_1-21.csv",
+              "size_bytes": 16375349,
+              "mtime_ns": 1785602738803720163,
+              "content_sha256": "b38ab9fd1f4c83fb2191e438a7218c87fd0d84396430343f3b24f07e02cccff2"
+            },
+            {
+              "relative_path": "Dataset_2_NCM_battery/CY25-05_1-22.csv",
+              "size_bytes": 16326132,
+              "mtime_ns": 1785602738626956543,
+              "content_sha256": "e95423a97cb1a807d0bdf0956d52b7f26d3070ffcfca2e8e1df4a2b1f367e306"
+            },
+            {
+              "relative_path": "Dataset_2_NCM_battery/CY25-05_1-23.csv",
+              "size_bytes": 17242378,
+              "mtime_ns": 1785602739194385444,
+              "content_sha256": "dfabad369bc61a2a7eb7a981218f4a39488eb1f042fa7f30919a0ca0220e9ce5"
+            },
+            {
+              "relative_path": "Dataset_2_NCM_battery/CY25-05_1-3.csv",
+              "size_bytes": 16495375,
+              "mtime_ns": 1785602738832504970,
+              "content_sha256": "e0dd28d0310bbed75b8f341502ed6e5c523b8709686016487f9d264ec5b80426"
+            },
+            {
+              "relative_path": "Dataset_2_NCM_battery/CY25-05_1-4.csv",
+              "size_bytes": 16305933,
+              "mtime_ns": 1785602731083005817,
+              "content_sha256": "5ca5ee8f54128632c8ab833002fe59e3037c1bb6cd7102354d9b7e6a0e9c1f7e"
+            },
+            {
+              "relative_path": "Dataset_2_NCM_battery/CY25-05_1-5.csv",
+              "size_bytes": 42478199,
+              "mtime_ns": 1785602732803023644,
+              "content_sha256": "3c0ed697365767af14e0ed6a02b7b2cb66b397d2cae9d26fef308df41260d8ce"
+            },
+            {
+              "relative_path": "Dataset_2_NCM_battery/CY25-05_1-6.csv",
+              "size_bytes": 16579710,
+              "mtime_ns": 1785602731171480919,
+              "content_sha256": "84b03b454ab86769e24810b05d4e6f0a106cc3b9ad826e9d7fcd0fdb945fe026"
+            },
+            {
+              "relative_path": "Dataset_2_NCM_battery/CY25-05_1-7.csv",
+              "size_bytes": 17466302,
+              "mtime_ns": 1785602731334886821,
+              "content_sha256": "e7997ce83d4631c5d64a39d31d52e7d753b7a2ab2ee432293ffd0c86491ef5d9"
+            },
+            {
+              "relative_path": "Dataset_2_NCM_battery/CY25-05_1-8.csv",
+              "size_bytes": 30720865,
+              "mtime_ns": 1785602732111174403,
+              "content_sha256": "88beff92a138b5b5005c4fb0fd5f9958cdeffe14ce8360a57053c982299bcaa5"
+            },
+            {
+              "relative_path": "Dataset_2_NCM_battery/CY25-05_1-9.csv",
+              "size_bytes": 31505852,
+              "mtime_ns": 1785602732161732223,
+              "content_sha256": "700cfd4792d04781c6d63339980cc4938a79cec9e3fb5a03f3f06c508bc1c487"
+            },
+            {
+              "relative_path": "Dataset_2_NCM_battery/CY35-05_1-1.csv",
+              "size_bytes": 97192520,
+              "mtime_ns": 1785602734353238018,
+              "content_sha256": "4f764eebb334c12fe393531c8e1636433123e2a69914fef1ce7a5aa176ac934e"
+            },
+            {
+              "relative_path": "Dataset_2_NCM_battery/CY35-05_1-2.csv",
+              "size_bytes": 111472053,
+              "mtime_ns": 1785602735037679527,
+              "content_sha256": "e823701267facb11f2e4ca1ccfcfc9251cc78d0eed2e22c3c7c1d5501d6fab7a"
+            },
+            {
+              "relative_path": "Dataset_2_NCM_battery/CY35-05_1-3.csv",
+              "size_bytes": 107128323,
+              "mtime_ns": 1785602734645051611,
+              "content_sha256": "530ccc2909f3e3a825ffd8b7abeb4fb363042413fafb3fe09c7eca1e6d54a8c8"
+            },
+            {
+              "relative_path": "Dataset_2_NCM_battery/CY35-05_1-4.csv",
+              "size_bytes": 103482544,
+              "mtime_ns": 1785602734844537603,
+              "content_sha256": "aaa355e1535535114f4c8bf7d24ea5790a43d9624c3119c86e6a3f63a6c41169"
+            },
+            {
+              "relative_path": "Dataset_2_NCM_battery/CY45-05_1-1.csv",
+              "size_bytes": 39907283,
+              "mtime_ns": 1785602732620055333,
+              "content_sha256": "e4050fbf6883f4c1dea6e40140fd8963bd5a8b8efe04458d3cd39a5f2390039b"
+            },
+            {
+              "relative_path": "Dataset_2_NCM_battery/CY45-05_1-10.csv",
+              "size_bytes": 33455529,
+              "mtime_ns": 1785602746981025149,
+              "content_sha256": "27e1fdeed7abc953a51add7fedd925e19a60c4dcb33878f57101f3e5ce15f6af"
+            },
+            {
+              "relative_path": "Dataset_2_NCM_battery/CY45-05_1-11.csv",
+              "size_bytes": 67509940,
+              "mtime_ns": 1785602757193085846,
+              "content_sha256": "73e58d2e7aaee48a82cbfe13f69456c1787bee0dfb0e62b214cde52a32e223c3"
+            },
+            {
+              "relative_path": "Dataset_2_NCM_battery/CY45-05_1-12.csv",
+              "size_bytes": 68283175,
+              "mtime_ns": 1785602757418563348,
+              "content_sha256": "594ff91ee58c1a1ff4b6b866de438e74823d7ab0dfd1279ae60234707776d170"
+            },
+            {
+              "relative_path": "Dataset_2_NCM_battery/CY45-05_1-13.csv",
+              "size_bytes": 76992345,
+              "mtime_ns": 1785602759130195605,
+              "content_sha256": "a8116c4dcb9eb71e1cc3c0807a96876207b7775df97703670611c09f43209536"
+            },
+            {
+              "relative_path": "Dataset_2_NCM_battery/CY45-05_1-14.csv",
+              "size_bytes": 72505543,
+              "mtime_ns": 1785602758252057363,
+              "content_sha256": "7ac50c08670fff5fd918b1546b410d893c4272421a5f505b12e7e79dd168c7ac"
+            },
+            {
+              "relative_path": "Dataset_2_NCM_battery/CY45-05_1-15.csv",
+              "size_bytes": 32981432,
+              "mtime_ns": 1785602746906734935,
+              "content_sha256": "b186837b9b540cd5677d5d4a214c9121147e6049259b5bff939c164f354f2d24"
+            },
+            {
+              "relative_path": "Dataset_2_NCM_battery/CY45-05_1-16.csv",
+              "size_bytes": 49338679,
+              "mtime_ns": 1785602753539745067,
+              "content_sha256": "af6937bff94de711bef3f170f638aa7268c7dbedc2bdcf7c8a8f065eae1cb1e3"
+            },
+            {
+              "relative_path": "Dataset_2_NCM_battery/CY45-05_1-17.csv",
+              "size_bytes": 51531971,
+              "mtime_ns": 1785602753959662651,
+              "content_sha256": "5be2644815db8541f373e4d88457d6284b9e9ff74e3894238db977006ec10f16"
+            },
+            {
+              "relative_path": "Dataset_2_NCM_battery/CY45-05_1-18.csv",
+              "size_bytes": 48888060,
+              "mtime_ns": 1785602753454424195,
+              "content_sha256": "f8a0dc65ad65be2cebf9b6d22125e7c7595b2983dcfab360fa39e6eb490fffe9"
+            },
+            {
+              "relative_path": "Dataset_2_NCM_battery/CY45-05_1-19.csv",
+              "size_bytes": 70154014,
+              "mtime_ns": 1785602757735456594,
+              "content_sha256": "9b359c890123574d713cb86ed04eec33820e18eff5c84143b7bf7dd73d2e6d2e"
+            },
+            {
+              "relative_path": "Dataset_2_NCM_battery/CY45-05_1-2.csv",
+              "size_bytes": 38291490,
+              "mtime_ns": 1785602749090256277,
+              "content_sha256": "339a32a6292f06ac365a045c0f1d51751fb030d5a42e82786b99acbc132842df"
+            },
+            {
+              "relative_path": "Dataset_2_NCM_battery/CY45-05_1-20.csv",
+              "size_bytes": 66525339,
+              "mtime_ns": 1785602757063586834,
+              "content_sha256": "8c7d32894d850f46e8b3a0ab49d4b404065f87bf598448d52d973a34b4b67795"
+            },
+            {
+              "relative_path": "Dataset_2_NCM_battery/CY45-05_1-21.csv",
+              "size_bytes": 79903853,
+              "mtime_ns": 1785602760093343540,
+              "content_sha256": "03aec5ae1c7e9b5b6bc8d122208c6b3162f22780e18ae61ee516df02c7d086d5"
+            },
+            {
+              "relative_path": "Dataset_2_NCM_battery/CY45-05_1-22.csv",
+              "size_bytes": 77129939,
+              "mtime_ns": 1785602759248280829,
+              "content_sha256": "6d96d122be236fd4b09d00853bf3667b428b1f7789fd7a790f327ca506cf5674"
+            },
+            {
+              "relative_path": "Dataset_2_NCM_battery/CY45-05_1-23.csv",
+              "size_bytes": 76466576,
+              "mtime_ns": 1785602758992766045,
+              "content_sha256": "05af6e5ddb0fa6ee28e9c74f7d4ee84be80df1360526d4dd115d5f4d581e5a4b"
+            },
+            {
+              "relative_path": "Dataset_2_NCM_battery/CY45-05_1-24.csv",
+              "size_bytes": 74022276,
+              "mtime_ns": 1785602758716329725,
+              "content_sha256": "302dadb09605359d06df6dd0920db7f0de16e11b7a7adf66918f9440c607d7af"
+            },
+            {
+              "relative_path": "Dataset_2_NCM_battery/CY45-05_1-25.csv",
+              "size_bytes": 78840587,
+              "mtime_ns": 1785602759621406668,
+              "content_sha256": "a088058ab6596651b95e51c81bbe3d5a96d7fafa3294be73279aee1e0aa7f5ab"
+            },
+            {
+              "relative_path": "Dataset_2_NCM_battery/CY45-05_1-26.csv",
+              "size_bytes": 71666192,
+              "mtime_ns": 1785602758132951018,
+              "content_sha256": "e48c1307f20428d42b35cc4f039d9a53ef664c3dfa3ec1dbec49529496700f9a"
+            },
+            {
+              "relative_path": "Dataset_2_NCM_battery/CY45-05_1-27.csv",
+              "size_bytes": 80135357,
+              "mtime_ns": 1785602760009869925,
+              "content_sha256": "f66881cf50061511867a956b7e0fda8b7d270e92284dcfdd8d00d18d400b7e6e"
+            },
+            {
+              "relative_path": "Dataset_2_NCM_battery/CY45-05_1-28.csv",
+              "size_bytes": 75237420,
+              "mtime_ns": 1785602758659651620,
+              "content_sha256": "ed644da756de1c5177c5d8b27b25feda527a6ea1932740eb0db3f965d05f5f19"
+            },
+            {
+              "relative_path": "Dataset_2_NCM_battery/CY45-05_1-3.csv",
+              "size_bytes": 17791047,
+              "mtime_ns": 1785602731342834087,
+              "content_sha256": "a91e54d294c2ebc09e2d7c5c6482afdaafef355ae070da9fc54b44ee07aba68e"
+            },
+            {
+              "relative_path": "Dataset_2_NCM_battery/CY45-05_1-4.csv",
+              "size_bytes": 17874173,
+              "mtime_ns": 1785602731370672663,
+              "content_sha256": "02755024748cbedfc51f8a4850ef22389ef661d8b7e6a123fe3523624c62a782"
+            },
+            {
+              "relative_path": "Dataset_2_NCM_battery/CY45-05_1-5.csv",
+              "size_bytes": 16972559,
+              "mtime_ns": 1785602731259511076,
+              "content_sha256": "4389a12acd5feba0f1a15761bec7731f37efa5bc3fe9938e330ea79595f5c017"
+            },
+            {
+              "relative_path": "Dataset_2_NCM_battery/CY45-05_1-6.csv",
+              "size_bytes": 17320480,
+              "mtime_ns": 1785602731295798599,
+              "content_sha256": "24f584cfd73b44e6a346be45900c140a19cba95a640fb22e3f88470a45b9aa17"
+            },
+            {
+              "relative_path": "Dataset_2_NCM_battery/CY45-05_1-7.csv",
+              "size_bytes": 33626087,
+              "mtime_ns": 1785602732543308294,
+              "content_sha256": "1bf7f7ee04616c59e3e1920f9a6c7a104f5e7536309b32474057fda08197dc72"
+            },
+            {
+              "relative_path": "Dataset_2_NCM_battery/CY45-05_1-8.csv",
+              "size_bytes": 33262453,
+              "mtime_ns": 1785602732364592232,
+              "content_sha256": "31bb26143fc370b14a6282501a40db79b8a5c502eada8b550936db1efffe32d6"
+            },
+            {
+              "relative_path": "Dataset_2_NCM_battery/CY45-05_1-9.csv",
+              "size_bytes": 33340338,
+              "mtime_ns": 1785602732494926477,
+              "content_sha256": "9494b2c1d0fecd9de3f5b03839bcca48bde0f60760e60f450f069c8917d4678e"
+            }
+          ]
+        },
+        "cohort_filter_audit": {
+          "policy": "Fixed SOH cohort thresholds are applied before splitting and are fully counted.",
+          "totals": {
+            "cycles_in_source": 28003,
+            "cycles_with_extractable_window": 27999,
+            "rejected_nonfinite_soh": 0,
+            "rejected_soh_below_min": 195,
+            "rejected_soh_above_max": 0,
+            "accepted_cycles": 27804
+          },
+          "by_battery": {
+            "Dataset_2_NCM_battery__CY25-05_1-1": {
+              "cycles_in_source": 193,
+              "cycles_with_extractable_window": 193,
+              "rejected_nonfinite_soh": 0,
+              "rejected_soh_below_min": 0,
+              "rejected_soh_above_max": 0,
+              "accepted_cycles": 193
+            },
+            "Dataset_2_NCM_battery__CY25-05_1-10": {
+              "cycles_in_source": 203,
+              "cycles_with_extractable_window": 203,
+              "rejected_nonfinite_soh": 0,
+              "rejected_soh_below_min": 3,
+              "rejected_soh_above_max": 0,
+              "accepted_cycles": 200
+            },
+            "Dataset_2_NCM_battery__CY25-05_1-11": {
+              "cycles_in_source": 203,
+              "cycles_with_extractable_window": 203,
+              "rejected_nonfinite_soh": 0,
+              "rejected_soh_below_min": 3,
+              "rejected_soh_above_max": 0,
+              "accepted_cycles": 200
+            },
+            "Dataset_2_NCM_battery__CY25-05_1-12": {
+              "cycles_in_source": 203,
+              "cycles_with_extractable_window": 203,
+              "rejected_nonfinite_soh": 0,
+              "rejected_soh_below_min": 3,
+              "rejected_soh_above_max": 0,
+              "accepted_cycles": 200
+            },
+            "Dataset_2_NCM_battery__CY25-05_1-13": {
+              "cycles_in_source": 407,
+              "cycles_with_extractable_window": 407,
+              "rejected_nonfinite_soh": 0,
+              "rejected_soh_below_min": 7,
+              "rejected_soh_above_max": 0,
+              "accepted_cycles": 400
+            },
+            "Dataset_2_NCM_battery__CY25-05_1-14": {
+              "cycles_in_source": 43,
+              "cycles_with_extractable_window": 43,
+              "rejected_nonfinite_soh": 0,
+              "rejected_soh_below_min": 0,
+              "rejected_soh_above_max": 0,
+              "accepted_cycles": 43
+            },
+            "Dataset_2_NCM_battery__CY25-05_1-15": {
+              "cycles_in_source": 307,
+              "cycles_with_extractable_window": 307,
+              "rejected_nonfinite_soh": 0,
+              "rejected_soh_below_min": 6,
+              "rejected_soh_above_max": 0,
+              "accepted_cycles": 301
+            },
+            "Dataset_2_NCM_battery__CY25-05_1-16": {
+              "cycles_in_source": 343,
+              "cycles_with_extractable_window": 343,
+              "rejected_nonfinite_soh": 0,
+              "rejected_soh_below_min": 6,
+              "rejected_soh_above_max": 0,
+              "accepted_cycles": 337
+            },
+            "Dataset_2_NCM_battery__CY25-05_1-17": {
+              "cycles_in_source": 336,
+              "cycles_with_extractable_window": 336,
+              "rejected_nonfinite_soh": 0,
+              "rejected_soh_below_min": 0,
+              "rejected_soh_above_max": 0,
+              "accepted_cycles": 336
+            },
+            "Dataset_2_NCM_battery__CY25-05_1-18": {
+              "cycles_in_source": 194,
+              "cycles_with_extractable_window": 194,
+              "rejected_nonfinite_soh": 0,
+              "rejected_soh_below_min": 0,
+              "rejected_soh_above_max": 0,
+              "accepted_cycles": 194
+            },
+            "Dataset_2_NCM_battery__CY25-05_1-19": {
+              "cycles_in_source": 192,
+              "cycles_with_extractable_window": 192,
+              "rejected_nonfinite_soh": 0,
+              "rejected_soh_below_min": 0,
+              "rejected_soh_above_max": 0,
+              "accepted_cycles": 192
+            },
+            "Dataset_2_NCM_battery__CY25-05_1-2": {
+              "cycles_in_source": 190,
+              "cycles_with_extractable_window": 190,
+              "rejected_nonfinite_soh": 0,
+              "rejected_soh_below_min": 0,
+              "rejected_soh_above_max": 0,
+              "accepted_cycles": 190
+            },
+            "Dataset_2_NCM_battery__CY25-05_1-20": {
+              "cycles_in_source": 192,
+              "cycles_with_extractable_window": 192,
+              "rejected_nonfinite_soh": 0,
+              "rejected_soh_below_min": 0,
+              "rejected_soh_above_max": 0,
+              "accepted_cycles": 192
+            },
+            "Dataset_2_NCM_battery__CY25-05_1-21": {
+              "cycles_in_source": 191,
+              "cycles_with_extractable_window": 191,
+              "rejected_nonfinite_soh": 0,
+              "rejected_soh_below_min": 0,
+              "rejected_soh_above_max": 0,
+              "accepted_cycles": 191
+            },
+            "Dataset_2_NCM_battery__CY25-05_1-22": {
+              "cycles_in_source": 193,
+              "cycles_with_extractable_window": 193,
+              "rejected_nonfinite_soh": 0,
+              "rejected_soh_below_min": 0,
+              "rejected_soh_above_max": 0,
+              "accepted_cycles": 193
+            },
+            "Dataset_2_NCM_battery__CY25-05_1-23": {
+              "cycles_in_source": 192,
+              "cycles_with_extractable_window": 192,
+              "rejected_nonfinite_soh": 0,
+              "rejected_soh_below_min": 0,
+              "rejected_soh_above_max": 0,
+              "accepted_cycles": 192
+            },
+            "Dataset_2_NCM_battery__CY25-05_1-3": {
+              "cycles_in_source": 192,
+              "cycles_with_extractable_window": 192,
+              "rejected_nonfinite_soh": 0,
+              "rejected_soh_below_min": 0,
+              "rejected_soh_above_max": 0,
+              "accepted_cycles": 192
+            },
+            "Dataset_2_NCM_battery__CY25-05_1-4": {
+              "cycles_in_source": 191,
+              "cycles_with_extractable_window": 191,
+              "rejected_nonfinite_soh": 0,
+              "rejected_soh_below_min": 0,
+              "rejected_soh_above_max": 0,
+              "accepted_cycles": 191
+            },
+            "Dataset_2_NCM_battery__CY25-05_1-5": {
+              "cycles_in_source": 480,
+              "cycles_with_extractable_window": 480,
+              "rejected_nonfinite_soh": 0,
+              "rejected_soh_below_min": 0,
+              "rejected_soh_above_max": 0,
+              "accepted_cycles": 480
+            },
+            "Dataset_2_NCM_battery__CY25-05_1-6": {
+              "cycles_in_source": 192,
+              "cycles_with_extractable_window": 192,
+              "rejected_nonfinite_soh": 0,
+              "rejected_soh_below_min": 0,
+              "rejected_soh_above_max": 0,
+              "accepted_cycles": 192
+            },
+            "Dataset_2_NCM_battery__CY25-05_1-7": {
+              "cycles_in_source": 193,
+              "cycles_with_extractable_window": 193,
+              "rejected_nonfinite_soh": 0,
+              "rejected_soh_below_min": 0,
+              "rejected_soh_above_max": 0,
+              "accepted_cycles": 193
+            },
+            "Dataset_2_NCM_battery__CY25-05_1-8": {
+              "cycles_in_source": 345,
+              "cycles_with_extractable_window": 345,
+              "rejected_nonfinite_soh": 0,
+              "rejected_soh_below_min": 6,
+              "rejected_soh_above_max": 0,
+              "accepted_cycles": 339
+            },
+            "Dataset_2_NCM_battery__CY25-05_1-9": {
+              "cycles_in_source": 356,
+              "cycles_with_extractable_window": 356,
+              "rejected_nonfinite_soh": 0,
+              "rejected_soh_below_min": 6,
+              "rejected_soh_above_max": 0,
+              "accepted_cycles": 350
+            },
+            "Dataset_2_NCM_battery__CY35-05_1-1": {
+              "cycles_in_source": 1124,
+              "cycles_with_extractable_window": 1124,
+              "rejected_nonfinite_soh": 0,
+              "rejected_soh_below_min": 22,
+              "rejected_soh_above_max": 0,
+              "accepted_cycles": 1102
+            },
+            "Dataset_2_NCM_battery__CY35-05_1-2": {
+              "cycles_in_source": 1277,
+              "cycles_with_extractable_window": 1277,
+              "rejected_nonfinite_soh": 0,
+              "rejected_soh_below_min": 25,
+              "rejected_soh_above_max": 0,
+              "accepted_cycles": 1252
+            },
+            "Dataset_2_NCM_battery__CY35-05_1-3": {
+              "cycles_in_source": 1231,
+              "cycles_with_extractable_window": 1231,
+              "rejected_nonfinite_soh": 0,
+              "rejected_soh_below_min": 24,
+              "rejected_soh_above_max": 0,
+              "accepted_cycles": 1207
+            },
+            "Dataset_2_NCM_battery__CY35-05_1-4": {
+              "cycles_in_source": 1174,
+              "cycles_with_extractable_window": 1174,
+              "rejected_nonfinite_soh": 0,
+              "rejected_soh_below_min": 23,
+              "rejected_soh_above_max": 0,
+              "accepted_cycles": 1151
+            },
+            "Dataset_2_NCM_battery__CY45-05_1-1": {
+              "cycles_in_source": 465,
+              "cycles_with_extractable_window": 465,
+              "rejected_nonfinite_soh": 0,
+              "rejected_soh_below_min": 9,
+              "rejected_soh_above_max": 0,
+              "accepted_cycles": 456
+            },
+            "Dataset_2_NCM_battery__CY45-05_1-10": {
+              "cycles_in_source": 407,
+              "cycles_with_extractable_window": 407,
+              "rejected_nonfinite_soh": 0,
+              "rejected_soh_below_min": 7,
+              "rejected_soh_above_max": 0,
+              "accepted_cycles": 400
+            },
+            "Dataset_2_NCM_battery__CY45-05_1-11": {
+              "cycles_in_source": 800,
+              "cycles_with_extractable_window": 800,
+              "rejected_nonfinite_soh": 0,
+              "rejected_soh_below_min": 0,
+              "rejected_soh_above_max": 0,
+              "accepted_cycles": 800
+            },
+            "Dataset_2_NCM_battery__CY45-05_1-12": {
+              "cycles_in_source": 800,
+              "cycles_with_extractable_window": 800,
+              "rejected_nonfinite_soh": 0,
+              "rejected_soh_below_min": 0,
+              "rejected_soh_above_max": 0,
+              "accepted_cycles": 800
+            },
+            "Dataset_2_NCM_battery__CY45-05_1-13": {
+              "cycles_in_source": 868,
+              "cycles_with_extractable_window": 868,
+              "rejected_nonfinite_soh": 0,
+              "rejected_soh_below_min": 0,
+              "rejected_soh_above_max": 0,
+              "accepted_cycles": 868
+            },
+            "Dataset_2_NCM_battery__CY45-05_1-14": {
+              "cycles_in_source": 865,
+              "cycles_with_extractable_window": 865,
+              "rejected_nonfinite_soh": 0,
+              "rejected_soh_below_min": 0,
+              "rejected_soh_above_max": 0,
+              "accepted_cycles": 865
+            },
+            "Dataset_2_NCM_battery__CY45-05_1-15": {
+              "cycles_in_source": 404,
+              "cycles_with_extractable_window": 403,
+              "rejected_nonfinite_soh": 0,
+              "rejected_soh_below_min": 0,
+              "rejected_soh_above_max": 0,
+              "accepted_cycles": 403
+            },
+            "Dataset_2_NCM_battery__CY45-05_1-16": {
+              "cycles_in_source": 597,
+              "cycles_with_extractable_window": 597,
+              "rejected_nonfinite_soh": 0,
+              "rejected_soh_below_min": 0,
+              "rejected_soh_above_max": 0,
+              "accepted_cycles": 597
+            },
+            "Dataset_2_NCM_battery__CY45-05_1-17": {
+              "cycles_in_source": 597,
+              "cycles_with_extractable_window": 597,
+              "rejected_nonfinite_soh": 0,
+              "rejected_soh_below_min": 0,
+              "rejected_soh_above_max": 0,
+              "accepted_cycles": 597
+            },
+            "Dataset_2_NCM_battery__CY45-05_1-18": {
+              "cycles_in_source": 597,
+              "cycles_with_extractable_window": 597,
+              "rejected_nonfinite_soh": 0,
+              "rejected_soh_below_min": 0,
+              "rejected_soh_above_max": 0,
+              "accepted_cycles": 597
+            },
+            "Dataset_2_NCM_battery__CY45-05_1-19": {
+              "cycles_in_source": 797,
+              "cycles_with_extractable_window": 797,
+              "rejected_nonfinite_soh": 0,
+              "rejected_soh_below_min": 0,
+              "rejected_soh_above_max": 0,
+              "accepted_cycles": 797
+            },
+            "Dataset_2_NCM_battery__CY45-05_1-2": {
+              "cycles_in_source": 463,
+              "cycles_with_extractable_window": 463,
+              "rejected_nonfinite_soh": 0,
+              "rejected_soh_below_min": 9,
+              "rejected_soh_above_max": 0,
+              "accepted_cycles": 454
+            },
+            "Dataset_2_NCM_battery__CY45-05_1-20": {
+              "cycles_in_source": 797,
+              "cycles_with_extractable_window": 796,
+              "rejected_nonfinite_soh": 0,
+              "rejected_soh_below_min": 0,
+              "rejected_soh_above_max": 0,
+              "accepted_cycles": 796
+            },
+            "Dataset_2_NCM_battery__CY45-05_1-21": {
+              "cycles_in_source": 902,
+              "cycles_with_extractable_window": 902,
+              "rejected_nonfinite_soh": 0,
+              "rejected_soh_below_min": 0,
+              "rejected_soh_above_max": 0,
+              "accepted_cycles": 902
+            },
+            "Dataset_2_NCM_battery__CY45-05_1-22": {
+              "cycles_in_source": 861,
+              "cycles_with_extractable_window": 861,
+              "rejected_nonfinite_soh": 0,
+              "rejected_soh_below_min": 1,
+              "rejected_soh_above_max": 0,
+              "accepted_cycles": 860
+            },
+            "Dataset_2_NCM_battery__CY45-05_1-23": {
+              "cycles_in_source": 921,
+              "cycles_with_extractable_window": 921,
+              "rejected_nonfinite_soh": 0,
+              "rejected_soh_below_min": 0,
+              "rejected_soh_above_max": 0,
+              "accepted_cycles": 921
+            },
+            "Dataset_2_NCM_battery__CY45-05_1-24": {
+              "cycles_in_source": 890,
+              "cycles_with_extractable_window": 890,
+              "rejected_nonfinite_soh": 0,
+              "rejected_soh_below_min": 1,
+              "rejected_soh_above_max": 0,
+              "accepted_cycles": 889
+            },
+            "Dataset_2_NCM_battery__CY45-05_1-25": {
+              "cycles_in_source": 933,
+              "cycles_with_extractable_window": 932,
+              "rejected_nonfinite_soh": 0,
+              "rejected_soh_below_min": 0,
+              "rejected_soh_above_max": 0,
+              "accepted_cycles": 932
+            },
+            "Dataset_2_NCM_battery__CY45-05_1-26": {
+              "cycles_in_source": 855,
+              "cycles_with_extractable_window": 855,
+              "rejected_nonfinite_soh": 0,
+              "rejected_soh_below_min": 1,
+              "rejected_soh_above_max": 0,
+              "accepted_cycles": 854
+            },
+            "Dataset_2_NCM_battery__CY45-05_1-27": {
+              "cycles_in_source": 929,
+              "cycles_with_extractable_window": 929,
+              "rejected_nonfinite_soh": 0,
+              "rejected_soh_below_min": 0,
+              "rejected_soh_above_max": 0,
+              "accepted_cycles": 929
+            },
+            "Dataset_2_NCM_battery__CY45-05_1-28": {
+              "cycles_in_source": 885,
+              "cycles_with_extractable_window": 884,
+              "rejected_nonfinite_soh": 0,
+              "rejected_soh_below_min": 0,
+              "rejected_soh_above_max": 0,
+              "accepted_cycles": 884
+            },
+            "Dataset_2_NCM_battery__CY45-05_1-3": {
+              "cycles_in_source": 203,
+              "cycles_with_extractable_window": 203,
+              "rejected_nonfinite_soh": 0,
+              "rejected_soh_below_min": 3,
+              "rejected_soh_above_max": 0,
+              "accepted_cycles": 200
+            },
+            "Dataset_2_NCM_battery__CY45-05_1-4": {
+              "cycles_in_source": 203,
+              "cycles_with_extractable_window": 203,
+              "rejected_nonfinite_soh": 0,
+              "rejected_soh_below_min": 3,
+              "rejected_soh_above_max": 0,
+              "accepted_cycles": 200
+            },
+            "Dataset_2_NCM_battery__CY45-05_1-5": {
+              "cycles_in_source": 203,
+              "cycles_with_extractable_window": 203,
+              "rejected_nonfinite_soh": 0,
+              "rejected_soh_below_min": 3,
+              "rejected_soh_above_max": 0,
+              "accepted_cycles": 200
+            },
+            "Dataset_2_NCM_battery__CY45-05_1-6": {
+              "cycles_in_source": 203,
+              "cycles_with_extractable_window": 203,
+              "rejected_nonfinite_soh": 0,
+              "rejected_soh_below_min": 3,
+              "rejected_soh_above_max": 0,
+              "accepted_cycles": 200
+            },
+            "Dataset_2_NCM_battery__CY45-05_1-7": {
+              "cycles_in_source": 407,
+              "cycles_with_extractable_window": 407,
+              "rejected_nonfinite_soh": 0,
+              "rejected_soh_below_min": 7,
+              "rejected_soh_above_max": 0,
+              "accepted_cycles": 400
+            },
+            "Dataset_2_NCM_battery__CY45-05_1-8": {
+              "cycles_in_source": 407,
+              "cycles_with_extractable_window": 407,
+              "rejected_nonfinite_soh": 0,
+              "rejected_soh_below_min": 7,
+              "rejected_soh_above_max": 0,
+              "accepted_cycles": 400
+            },
+            "Dataset_2_NCM_battery__CY45-05_1-9": {
+              "cycles_in_source": 407,
+              "cycles_with_extractable_window": 407,
+              "rejected_nonfinite_soh": 0,
+              "rejected_soh_below_min": 7,
+              "rejected_soh_above_max": 0,
+              "accepted_cycles": 400
+            }
+          }
+        }
+      },
+      "split": {
+        "train": [
+          "Dataset_2_NCM_battery__CY25-05_1-1",
+          "Dataset_2_NCM_battery__CY25-05_1-10",
+          "Dataset_2_NCM_battery__CY25-05_1-11",
+          "Dataset_2_NCM_battery__CY25-05_1-15",
+          "Dataset_2_NCM_battery__CY25-05_1-16",
+          "Dataset_2_NCM_battery__CY25-05_1-17",
+          "Dataset_2_NCM_battery__CY25-05_1-19",
+          "Dataset_2_NCM_battery__CY25-05_1-2",
+          "Dataset_2_NCM_battery__CY25-05_1-20",
+          "Dataset_2_NCM_battery__CY25-05_1-21",
+          "Dataset_2_NCM_battery__CY25-05_1-22",
+          "Dataset_2_NCM_battery__CY25-05_1-23",
+          "Dataset_2_NCM_battery__CY25-05_1-3",
+          "Dataset_2_NCM_battery__CY25-05_1-6",
+          "Dataset_2_NCM_battery__CY25-05_1-7",
+          "Dataset_2_NCM_battery__CY25-05_1-9",
+          "Dataset_2_NCM_battery__CY35-05_1-2",
+          "Dataset_2_NCM_battery__CY35-05_1-3",
+          "Dataset_2_NCM_battery__CY35-05_1-4",
+          "Dataset_2_NCM_battery__CY45-05_1-10",
+          "Dataset_2_NCM_battery__CY45-05_1-12",
+          "Dataset_2_NCM_battery__CY45-05_1-13",
+          "Dataset_2_NCM_battery__CY45-05_1-14",
+          "Dataset_2_NCM_battery__CY45-05_1-16",
+          "Dataset_2_NCM_battery__CY45-05_1-18",
+          "Dataset_2_NCM_battery__CY45-05_1-19",
+          "Dataset_2_NCM_battery__CY45-05_1-2",
+          "Dataset_2_NCM_battery__CY45-05_1-20",
+          "Dataset_2_NCM_battery__CY45-05_1-22",
+          "Dataset_2_NCM_battery__CY45-05_1-23",
+          "Dataset_2_NCM_battery__CY45-05_1-24",
+          "Dataset_2_NCM_battery__CY45-05_1-25",
+          "Dataset_2_NCM_battery__CY45-05_1-26",
+          "Dataset_2_NCM_battery__CY45-05_1-28",
+          "Dataset_2_NCM_battery__CY45-05_1-3",
+          "Dataset_2_NCM_battery__CY45-05_1-4",
+          "Dataset_2_NCM_battery__CY45-05_1-5",
+          "Dataset_2_NCM_battery__CY45-05_1-6",
+          "Dataset_2_NCM_battery__CY45-05_1-8",
+          "Dataset_2_NCM_battery__CY45-05_1-9"
+        ],
+        "valid": [
+          "Dataset_2_NCM_battery__CY25-05_1-12",
+          "Dataset_2_NCM_battery__CY25-05_1-13",
+          "Dataset_2_NCM_battery__CY25-05_1-5",
+          "Dataset_2_NCM_battery__CY45-05_1-15"
+        ],
+        "test": [
+          "Dataset_2_NCM_battery__CY25-05_1-14",
+          "Dataset_2_NCM_battery__CY25-05_1-18",
+          "Dataset_2_NCM_battery__CY25-05_1-4",
+          "Dataset_2_NCM_battery__CY25-05_1-8",
+          "Dataset_2_NCM_battery__CY35-05_1-1",
+          "Dataset_2_NCM_battery__CY45-05_1-1",
+          "Dataset_2_NCM_battery__CY45-05_1-11",
+          "Dataset_2_NCM_battery__CY45-05_1-17",
+          "Dataset_2_NCM_battery__CY45-05_1-21",
+          "Dataset_2_NCM_battery__CY45-05_1-27",
+          "Dataset_2_NCM_battery__CY45-05_1-7"
+        ],
+        "paper_test_mods": [
+          4,
+          8
+        ],
+        "paper_order_battery_ids": [
+          "Dataset_2_NCM_battery__CY25-05_1-1",
+          "Dataset_2_NCM_battery__CY25-05_1-2",
+          "Dataset_2_NCM_battery__CY25-05_1-3",
+          "Dataset_2_NCM_battery__CY25-05_1-4",
+          "Dataset_2_NCM_battery__CY25-05_1-5",
+          "Dataset_2_NCM_battery__CY25-05_1-6",
+          "Dataset_2_NCM_battery__CY25-05_1-7",
+          "Dataset_2_NCM_battery__CY25-05_1-8",
+          "Dataset_2_NCM_battery__CY25-05_1-9",
+          "Dataset_2_NCM_battery__CY25-05_1-10",
+          "Dataset_2_NCM_battery__CY25-05_1-11",
+          "Dataset_2_NCM_battery__CY25-05_1-12",
+          "Dataset_2_NCM_battery__CY25-05_1-13",
+          "Dataset_2_NCM_battery__CY25-05_1-14",
+          "Dataset_2_NCM_battery__CY25-05_1-15",
+          "Dataset_2_NCM_battery__CY25-05_1-16",
+          "Dataset_2_NCM_battery__CY25-05_1-17",
+          "Dataset_2_NCM_battery__CY25-05_1-18",
+          "Dataset_2_NCM_battery__CY25-05_1-19",
+          "Dataset_2_NCM_battery__CY25-05_1-20",
+          "Dataset_2_NCM_battery__CY25-05_1-21",
+          "Dataset_2_NCM_battery__CY25-05_1-22",
+          "Dataset_2_NCM_battery__CY25-05_1-23",
+          "Dataset_2_NCM_battery__CY35-05_1-1",
+          "Dataset_2_NCM_battery__CY35-05_1-2",
+          "Dataset_2_NCM_battery__CY35-05_1-3",
+          "Dataset_2_NCM_battery__CY35-05_1-4",
+          "Dataset_2_NCM_battery__CY45-05_1-1",
+          "Dataset_2_NCM_battery__CY45-05_1-2",
+          "Dataset_2_NCM_battery__CY45-05_1-3",
+          "Dataset_2_NCM_battery__CY45-05_1-4",
+          "Dataset_2_NCM_battery__CY45-05_1-5",
+          "Dataset_2_NCM_battery__CY45-05_1-6",
+          "Dataset_2_NCM_battery__CY45-05_1-7",
+          "Dataset_2_NCM_battery__CY45-05_1-8",
+          "Dataset_2_NCM_battery__CY45-05_1-9",
+          "Dataset_2_NCM_battery__CY45-05_1-10",
+          "Dataset_2_NCM_battery__CY45-05_1-11",
+          "Dataset_2_NCM_battery__CY45-05_1-12",
+          "Dataset_2_NCM_battery__CY45-05_1-13",
+          "Dataset_2_NCM_battery__CY45-05_1-14",
+          "Dataset_2_NCM_battery__CY45-05_1-15",
+          "Dataset_2_NCM_battery__CY45-05_1-16",
+          "Dataset_2_NCM_battery__CY45-05_1-17",
+          "Dataset_2_NCM_battery__CY45-05_1-18",
+          "Dataset_2_NCM_battery__CY45-05_1-19",
+          "Dataset_2_NCM_battery__CY45-05_1-20",
+          "Dataset_2_NCM_battery__CY45-05_1-21",
+          "Dataset_2_NCM_battery__CY45-05_1-22",
+          "Dataset_2_NCM_battery__CY45-05_1-23",
+          "Dataset_2_NCM_battery__CY45-05_1-24",
+          "Dataset_2_NCM_battery__CY45-05_1-25",
+          "Dataset_2_NCM_battery__CY45-05_1-26",
+          "Dataset_2_NCM_battery__CY45-05_1-27",
+          "Dataset_2_NCM_battery__CY45-05_1-28"
+        ],
+        "paper_test_rule": "one-based deterministic source-file position modulo 10",
+        "test_rule_fallback_used": false,
+        "paper_mapping_certified": false,
+        "mode": "battery",
+        "paper_test_compatibility": "deterministic natural source-filename ordering followed by the reference one-based file-position modulo rule; not certified as the exact reference filesystem order",
+        "validation_protocol": "battery-disjoint"
+      },
+      "sample_counts": {
+        "train": 20184,
+        "valid": 1468,
+        "test": 5898
+      },
+      "sample_identities": {
+        "train": {
+          "count": 20184,
+          "battery_ids": [
+            "Dataset_2_NCM_battery__CY25-05_1-1",
+            "Dataset_2_NCM_battery__CY25-05_1-10",
+            "Dataset_2_NCM_battery__CY25-05_1-11",
+            "Dataset_2_NCM_battery__CY25-05_1-15",
+            "Dataset_2_NCM_battery__CY25-05_1-16",
+            "Dataset_2_NCM_battery__CY25-05_1-17",
+            "Dataset_2_NCM_battery__CY25-05_1-19",
+            "Dataset_2_NCM_battery__CY25-05_1-2",
+            "Dataset_2_NCM_battery__CY25-05_1-20",
+            "Dataset_2_NCM_battery__CY25-05_1-21",
+            "Dataset_2_NCM_battery__CY25-05_1-22",
+            "Dataset_2_NCM_battery__CY25-05_1-23",
+            "Dataset_2_NCM_battery__CY25-05_1-3",
+            "Dataset_2_NCM_battery__CY25-05_1-6",
+            "Dataset_2_NCM_battery__CY25-05_1-7",
+            "Dataset_2_NCM_battery__CY25-05_1-9",
+            "Dataset_2_NCM_battery__CY35-05_1-2",
+            "Dataset_2_NCM_battery__CY35-05_1-3",
+            "Dataset_2_NCM_battery__CY35-05_1-4",
+            "Dataset_2_NCM_battery__CY45-05_1-10",
+            "Dataset_2_NCM_battery__CY45-05_1-12",
+            "Dataset_2_NCM_battery__CY45-05_1-13",
+            "Dataset_2_NCM_battery__CY45-05_1-14",
+            "Dataset_2_NCM_battery__CY45-05_1-16",
+            "Dataset_2_NCM_battery__CY45-05_1-18",
+            "Dataset_2_NCM_battery__CY45-05_1-19",
+            "Dataset_2_NCM_battery__CY45-05_1-2",
+            "Dataset_2_NCM_battery__CY45-05_1-20",
+            "Dataset_2_NCM_battery__CY45-05_1-22",
+            "Dataset_2_NCM_battery__CY45-05_1-23",
+            "Dataset_2_NCM_battery__CY45-05_1-24",
+            "Dataset_2_NCM_battery__CY45-05_1-25",
+            "Dataset_2_NCM_battery__CY45-05_1-26",
+            "Dataset_2_NCM_battery__CY45-05_1-28",
+            "Dataset_2_NCM_battery__CY45-05_1-3",
+            "Dataset_2_NCM_battery__CY45-05_1-4",
+            "Dataset_2_NCM_battery__CY45-05_1-5",
+            "Dataset_2_NCM_battery__CY45-05_1-6",
+            "Dataset_2_NCM_battery__CY45-05_1-8",
+            "Dataset_2_NCM_battery__CY45-05_1-9"
+          ],
+          "sha256": "5484b945f35d33e442a69f4e0e9e83cf568141926a7d25f121b911125f113fb7",
+          "preview": [
+            "Dataset_2_NCM_battery__CY25-05_1-10|0|1",
+            "Dataset_2_NCM_battery__CY25-05_1-10|100|101",
+            "Dataset_2_NCM_battery__CY25-05_1-10|101|102",
+            "Dataset_2_NCM_battery__CY25-05_1-10|102|103",
+            "Dataset_2_NCM_battery__CY25-05_1-10|103|104"
+          ]
+        },
+        "valid": {
+          "count": 1468,
+          "battery_ids": [
+            "Dataset_2_NCM_battery__CY25-05_1-12",
+            "Dataset_2_NCM_battery__CY25-05_1-13",
+            "Dataset_2_NCM_battery__CY25-05_1-5",
+            "Dataset_2_NCM_battery__CY45-05_1-15"
+          ],
+          "sha256": "9e9e0f5673c92f3e6db63eb18b578a169dab78971ee7bfb0d3260d0bb0b0b590",
+          "preview": [
+            "Dataset_2_NCM_battery__CY25-05_1-12|0|1",
+            "Dataset_2_NCM_battery__CY25-05_1-12|100|101",
+            "Dataset_2_NCM_battery__CY25-05_1-12|101|102",
+            "Dataset_2_NCM_battery__CY25-05_1-12|102|103",
+            "Dataset_2_NCM_battery__CY25-05_1-12|103|104"
+          ]
+        },
+        "test": {
+          "count": 5898,
+          "battery_ids": [
+            "Dataset_2_NCM_battery__CY25-05_1-14",
+            "Dataset_2_NCM_battery__CY25-05_1-18",
+            "Dataset_2_NCM_battery__CY25-05_1-4",
+            "Dataset_2_NCM_battery__CY25-05_1-8",
+            "Dataset_2_NCM_battery__CY35-05_1-1",
+            "Dataset_2_NCM_battery__CY45-05_1-1",
+            "Dataset_2_NCM_battery__CY45-05_1-11",
+            "Dataset_2_NCM_battery__CY45-05_1-17",
+            "Dataset_2_NCM_battery__CY45-05_1-21",
+            "Dataset_2_NCM_battery__CY45-05_1-27",
+            "Dataset_2_NCM_battery__CY45-05_1-7"
+          ],
+          "sha256": "faed20350867ee71987e714a1d24778a3a836cb6a22cd4d77163e4c21fb97ad1",
+          "preview": [
+            "Dataset_2_NCM_battery__CY25-05_1-14|0|1",
+            "Dataset_2_NCM_battery__CY25-05_1-14|10|11",
+            "Dataset_2_NCM_battery__CY25-05_1-14|11|12",
+            "Dataset_2_NCM_battery__CY25-05_1-14|12|13",
+            "Dataset_2_NCM_battery__CY25-05_1-14|13|14"
+          ]
+        }
+      },
+      "original_split_leakage_audit": {
+        "sample_overlap_counts": {
+          "train_valid": 0,
+          "train_test": 0,
+          "valid_test": 0
+        },
+        "battery_overlap_counts": {
+          "train_valid": 0,
+          "train_test": 0,
+          "valid_test": 0
+        },
+        "endpoint_overlap": {
+          "train_valid": {
+            "count": 0,
+            "fraction_of_left": 0.0,
+            "fraction_of_right": 0.0,
+            "examples": []
+          },
+          "train_test": {
+            "count": 0,
+            "fraction_of_left": 0.0,
+            "fraction_of_right": 0.0,
+            "examples": []
+          },
+          "valid_test": {
+            "count": 0,
+            "fraction_of_left": 0.0,
+            "fraction_of_right": 0.0,
+            "examples": []
+          }
+        },
+        "input_history_overlap": {
+          "train_valid": {
+            "count": 0,
+            "fraction_of_left": 0.0,
+            "fraction_of_right": 0.0,
+            "examples": []
+          },
+          "train_test": {
+            "count": 0,
+            "fraction_of_left": 0.0,
+            "fraction_of_right": 0.0,
+            "examples": []
+          },
+          "valid_test": {
+            "count": 0,
+            "fraction_of_left": 0.0,
+            "fraction_of_right": 0.0,
+            "examples": []
+          }
+        },
+        "phase_endpoint_counts": {
+          "train": 20366,
+          "valid": 1483,
+          "test": 5953
+        },
+        "phase_input_position_counts": {
+          "train": 20366,
+          "valid": 1483,
+          "test": 5953
+        },
+        "battery_disjoint": true,
+        "endpoint_disjoint": true,
+        "input_history_disjoint": true,
+        "primary_claim_eligible": true
+      },
+      "leakage_audit": {
+        "sample_overlap_counts": {
+          "train_valid": 0,
+          "train_test": 0,
+          "valid_test": 0
+        },
+        "battery_overlap_counts": {
+          "train_valid": 0,
+          "train_test": 0,
+          "valid_test": 0
+        },
+        "endpoint_overlap": {
+          "train_valid": {
+            "count": 0,
+            "fraction_of_left": 0.0,
+            "fraction_of_right": 0.0,
+            "examples": []
+          },
+          "train_test": {
+            "count": 0,
+            "fraction_of_left": 0.0,
+            "fraction_of_right": 0.0,
+            "examples": []
+          },
+          "valid_test": {
+            "count": 0,
+            "fraction_of_left": 0.0,
+            "fraction_of_right": 0.0,
+            "examples": []
+          }
+        },
+        "input_history_overlap": {
+          "train_valid": {
+            "count": 0,
+            "fraction_of_left": 0.0,
+            "fraction_of_right": 0.0,
+            "examples": []
+          },
+          "train_test": {
+            "count": 0,
+            "fraction_of_left": 0.0,
+            "fraction_of_right": 0.0,
+            "examples": []
+          },
+          "valid_test": {
+            "count": 0,
+            "fraction_of_left": 0.0,
+            "fraction_of_right": 0.0,
+            "examples": []
+          }
+        },
+        "phase_endpoint_counts": {
+          "train": 20366,
+          "valid": 1483,
+          "test": 5953
+        },
+        "phase_input_position_counts": {
+          "train": 20366,
+          "valid": 1483,
+          "test": 5953
+        },
+        "battery_disjoint": true,
+        "endpoint_disjoint": true,
+        "input_history_disjoint": true,
+        "primary_claim_eligible": true
+      },
+      "cohort_filter_audit_by_phase": {
+        "target_dependent_filtering_applied": true,
+        "policy": "Fixed SOH cohort filtering is performed before splitting; numeric extractor counters are summed over the unique batteries assigned to each phase.",
+        "by_phase": {
+          "train": {
+            "battery_ids": [
+              "Dataset_2_NCM_battery__CY25-05_1-1",
+              "Dataset_2_NCM_battery__CY25-05_1-10",
+              "Dataset_2_NCM_battery__CY25-05_1-11",
+              "Dataset_2_NCM_battery__CY25-05_1-15",
+              "Dataset_2_NCM_battery__CY25-05_1-16",
+              "Dataset_2_NCM_battery__CY25-05_1-17",
+              "Dataset_2_NCM_battery__CY25-05_1-19",
+              "Dataset_2_NCM_battery__CY25-05_1-2",
+              "Dataset_2_NCM_battery__CY25-05_1-20",
+              "Dataset_2_NCM_battery__CY25-05_1-21",
+              "Dataset_2_NCM_battery__CY25-05_1-22",
+              "Dataset_2_NCM_battery__CY25-05_1-23",
+              "Dataset_2_NCM_battery__CY25-05_1-3",
+              "Dataset_2_NCM_battery__CY25-05_1-6",
+              "Dataset_2_NCM_battery__CY25-05_1-7",
+              "Dataset_2_NCM_battery__CY25-05_1-9",
+              "Dataset_2_NCM_battery__CY35-05_1-2",
+              "Dataset_2_NCM_battery__CY35-05_1-3",
+              "Dataset_2_NCM_battery__CY35-05_1-4",
+              "Dataset_2_NCM_battery__CY45-05_1-10",
+              "Dataset_2_NCM_battery__CY45-05_1-12",
+              "Dataset_2_NCM_battery__CY45-05_1-13",
+              "Dataset_2_NCM_battery__CY45-05_1-14",
+              "Dataset_2_NCM_battery__CY45-05_1-16",
+              "Dataset_2_NCM_battery__CY45-05_1-18",
+              "Dataset_2_NCM_battery__CY45-05_1-19",
+              "Dataset_2_NCM_battery__CY45-05_1-2",
+              "Dataset_2_NCM_battery__CY45-05_1-20",
+              "Dataset_2_NCM_battery__CY45-05_1-22",
+              "Dataset_2_NCM_battery__CY45-05_1-23",
+              "Dataset_2_NCM_battery__CY45-05_1-24",
+              "Dataset_2_NCM_battery__CY45-05_1-25",
+              "Dataset_2_NCM_battery__CY45-05_1-26",
+              "Dataset_2_NCM_battery__CY45-05_1-28",
+              "Dataset_2_NCM_battery__CY45-05_1-3",
+              "Dataset_2_NCM_battery__CY45-05_1-4",
+              "Dataset_2_NCM_battery__CY45-05_1-5",
+              "Dataset_2_NCM_battery__CY45-05_1-6",
+              "Dataset_2_NCM_battery__CY45-05_1-8",
+              "Dataset_2_NCM_battery__CY45-05_1-9"
+            ],
+            "totals": {
+              "cycles_in_source": 20512,
+              "cycles_with_extractable_window": 20509,
+              "rejected_nonfinite_soh": 0,
+              "rejected_soh_below_min": 141,
+              "rejected_soh_above_max": 0,
+              "accepted_cycles": 20368
+            },
+            "batteries_without_filter_counters": []
+          },
+          "valid": {
+            "battery_ids": [
+              "Dataset_2_NCM_battery__CY25-05_1-12",
+              "Dataset_2_NCM_battery__CY25-05_1-13",
+              "Dataset_2_NCM_battery__CY25-05_1-5",
+              "Dataset_2_NCM_battery__CY45-05_1-15"
+            ],
+            "totals": {
+              "cycles_in_source": 1494,
+              "cycles_with_extractable_window": 1493,
+              "rejected_nonfinite_soh": 0,
+              "rejected_soh_below_min": 10,
+              "rejected_soh_above_max": 0,
+              "accepted_cycles": 1483
+            },
+            "batteries_without_filter_counters": []
+          },
+          "test": {
+            "battery_ids": [
+              "Dataset_2_NCM_battery__CY25-05_1-14",
+              "Dataset_2_NCM_battery__CY25-05_1-18",
+              "Dataset_2_NCM_battery__CY25-05_1-4",
+              "Dataset_2_NCM_battery__CY25-05_1-8",
+              "Dataset_2_NCM_battery__CY35-05_1-1",
+              "Dataset_2_NCM_battery__CY45-05_1-1",
+              "Dataset_2_NCM_battery__CY45-05_1-11",
+              "Dataset_2_NCM_battery__CY45-05_1-17",
+              "Dataset_2_NCM_battery__CY45-05_1-21",
+              "Dataset_2_NCM_battery__CY45-05_1-27",
+              "Dataset_2_NCM_battery__CY45-05_1-7"
+            ],
+            "totals": {
+              "cycles_in_source": 5997,
+              "cycles_with_extractable_window": 5997,
+              "rejected_nonfinite_soh": 0,
+              "rejected_soh_below_min": 44,
+              "rejected_soh_above_max": 0,
+              "accepted_cycles": 5953
+            },
+            "batteries_without_filter_counters": []
+          }
+        }
+      },
+      "effective_test_uses_all_target_pairs": false
+    }
+  },
+  "aggregate_counts": {
+    "train": 20184,
+    "valid": 1468,
+    "test": 5898
+  },
+  "normalization_source_domains": [
+    "TJU_batch1"
+  ],
+  "context_dim": 21,
+  "training_sampler": {
+    "enabled": true,
+    "method": "inverse-domain x inverse-sqrt-battery x inverse-sqrt-SOH-bin",
+    "soh_bin_width": 0.02,
+    "weight_min": 0.565804263838852,
+    "weight_max": 20.0,
+    "domain_sample_counts": {
+      "0": 20184
+    },
+    "battery_strata": 40,
+    "soh_strata": 16
+  },
+  "leakage_audit": {
+    "TJU_batch1": {
+      "sample_overlap_counts": {
+        "train_valid": 0,
+        "train_test": 0,
+        "valid_test": 0
+      },
+      "battery_overlap_counts": {
+        "train_valid": 0,
+        "train_test": 0,
+        "valid_test": 0
+      },
+      "endpoint_overlap": {
+        "train_valid": {
+          "count": 0,
+          "fraction_of_left": 0.0,
+          "fraction_of_right": 0.0,
+          "examples": []
+        },
+        "train_test": {
+          "count": 0,
+          "fraction_of_left": 0.0,
+          "fraction_of_right": 0.0,
+          "examples": []
+        },
+        "valid_test": {
+          "count": 0,
+          "fraction_of_left": 0.0,
+          "fraction_of_right": 0.0,
+          "examples": []
+        }
+      },
+      "input_history_overlap": {
+        "train_valid": {
+          "count": 0,
+          "fraction_of_left": 0.0,
+          "fraction_of_right": 0.0,
+          "examples": []
+        },
+        "train_test": {
+          "count": 0,
+          "fraction_of_left": 0.0,
+          "fraction_of_right": 0.0,
+          "examples": []
+        },
+        "valid_test": {
+          "count": 0,
+          "fraction_of_left": 0.0,
+          "fraction_of_right": 0.0,
+          "examples": []
+        }
+      },
+      "phase_endpoint_counts": {
+        "train": 20366,
+        "valid": 1483,
+        "test": 5953
+      },
+      "phase_input_position_counts": {
+        "train": 20366,
+        "valid": 1483,
+        "test": 5953
+      },
+      "battery_disjoint": true,
+      "endpoint_disjoint": true,
+      "input_history_disjoint": true,
+      "primary_claim_eligible": true
+    }
+  },
+  "primary_claim_eligible": true,
+  "primary_claim_ineligibility_reasons": [],
+  "paper_comparison_eligible": false,
+  "paper_comparison_scope": "Paper test-battery mapping only. Validation is battery-disjoint and may differ from a reference implementation that used sample-level validation.",
+  "paper_comparison_ineligibility_reasons": [
+    "split_mode_is_not_paper",
+    "uncertified_paper_test_mapping:TJU_batch1"
+  ],
+  "lodo_guarantees": {
+    "target_used_for_normalization": false,
+    "target_used_for_pretraining": null,
+    "target_used_for_model_selection": null,
+    "target_used_for_calibration": null
+  }
+}

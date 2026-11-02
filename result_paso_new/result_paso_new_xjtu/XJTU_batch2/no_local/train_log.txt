@@ -1,0 +1,32 @@
+Device: cpu | GPUs: 0 | DataParallel: False | AMP: False
+Samples: {'train': 2875, 'valid': 561, 'test': 1172} | trainable parameters: 8118
+Objective: PASO-4 v1 | core components: estimation, observation, dynamics, gate | beta-NLL: 0.500 | gate warmup: 10 epochs
+Epoch 1/200 | total 0.000915 estimate 0.044887 obs-beta-nll -0.065317 dyn-beta-nll -0.061674 gate 0.638787 gate-weight 0.00500 | valid RMSE 0.049690
+Epoch 2/200 | total -0.043253 estimate 0.020163 obs-beta-nll -0.083624 dyn-beta-nll -0.099603 gate 0.729183 gate-weight 0.01000 | valid RMSE 0.052820
+Epoch 3/200 | total -0.041843 estimate 0.017310 obs-beta-nll -0.085386 dyn-beta-nll -0.097259 gate 0.721571 gate-weight 0.01500 | valid RMSE 0.057241
+Epoch 4/200 | total -0.038294 estimate 0.015325 obs-beta-nll -0.083850 dyn-beta-nll -0.093655 gate 0.708543 gate-weight 0.02000 | valid RMSE 0.056717
+Epoch 5/200 | total -0.032514 estimate 0.013902 obs-beta-nll -0.081377 dyn-beta-nll -0.087061 gate 0.698347 gate-weight 0.02500 | valid RMSE 0.058893
+Epoch 6/200 | total -0.026064 estimate 0.013127 obs-beta-nll -0.079489 dyn-beta-nll -0.080695 gate 0.700971 gate-weight 0.03000 | valid RMSE 0.059612
+Epoch 7/200 | total -0.017956 estimate 0.012994 obs-beta-nll -0.075685 dyn-beta-nll -0.073050 gate 0.699881 gate-weight 0.03500 | valid RMSE 0.059869
+Epoch 8/200 | total -0.009754 estimate 0.013003 obs-beta-nll -0.070435 dyn-beta-nll -0.066068 gate 0.697144 gate-weight 0.04000 | valid RMSE 0.060678
+Epoch 9/200 | total -0.003454 estimate 0.011897 obs-beta-nll -0.067140 dyn-beta-nll -0.059852 gate 0.696877 gate-weight 0.04500 | valid RMSE 0.060477
+Epoch 10/200 | total 0.003933 estimate 0.011594 obs-beta-nll -0.062666 dyn-beta-nll -0.053387 gate 0.693990 gate-weight 0.05000 | valid RMSE 0.058589
+Epoch 11/200 | total 0.007272 estimate 0.011567 obs-beta-nll -0.057780 dyn-beta-nll -0.048966 gate 0.692664 gate-weight 0.05000 | valid RMSE 0.057881
+Epoch 12/200 | total 0.008455 estimate 0.011084 obs-beta-nll -0.055170 dyn-beta-nll -0.046952 gate 0.692790 gate-weight 0.05000 | valid RMSE 0.058549
+Epoch 13/200 | total 0.009517 estimate 0.009902 obs-beta-nll -0.051935 dyn-beta-nll -0.044082 gate 0.692793 gate-weight 0.05000 | valid RMSE 0.056399
+Epoch 14/200 | total 0.010915 estimate 0.010982 obs-beta-nll -0.050614 dyn-beta-nll -0.044093 gate 0.692667 gate-weight 0.05000 | valid RMSE 0.056055
+Epoch 15/200 | total 0.011181 estimate 0.010557 obs-beta-nll -0.048987 dyn-beta-nll -0.043544 gate 0.692849 gate-weight 0.05000 | valid RMSE 0.057186
+Epoch 16/200 | total 0.010848 estimate 0.010372 obs-beta-nll -0.048746 dyn-beta-nll -0.043951 gate 0.692761 gate-weight 0.05000 | valid RMSE 0.056625
+Epoch 17/200 | total 0.010817 estimate 0.010601 obs-beta-nll -0.048037 dyn-beta-nll -0.044859 gate 0.693104 gate-weight 0.05000 | valid RMSE 0.057701
+Epoch 18/200 | total 0.011677 estimate 0.010658 obs-beta-nll -0.046947 dyn-beta-nll -0.043786 gate 0.692970 gate-weight 0.05000 | valid RMSE 0.059183
+Epoch 19/200 | total 0.011507 estimate 0.010051 obs-beta-nll -0.045943 dyn-beta-nll -0.043413 gate 0.692956 gate-weight 0.05000 | valid RMSE 0.059734
+Epoch 20/200 | total 0.011988 estimate 0.010068 obs-beta-nll -0.045161 dyn-beta-nll -0.042874 gate 0.692946 gate-weight 0.05000 | valid RMSE 0.058368
+Epoch 21/200 | total 0.011873 estimate 0.009916 obs-beta-nll -0.045054 dyn-beta-nll -0.042872 gate 0.693124 gate-weight 0.05000 | valid RMSE 0.058188
+Epoch 22/200 | total 0.011578 estimate 0.008938 obs-beta-nll -0.043967 dyn-beta-nll -0.042026 gate 0.692890 gate-weight 0.05000 | valid RMSE 0.058156
+Epoch 23/200 | total 0.012046 estimate 0.009434 obs-beta-nll -0.044347 dyn-beta-nll -0.041914 gate 0.693107 gate-weight 0.05000 | valid RMSE 0.058222
+Epoch 24/200 | total 0.011933 estimate 0.009503 obs-beta-nll -0.044044 dyn-beta-nll -0.042413 gate 0.692936 gate-weight 0.05000 | valid RMSE 0.058679
+Epoch 25/200 | total 0.012630 estimate 0.009037 obs-beta-nll -0.042371 dyn-beta-nll -0.040937 gate 0.693075 gate-weight 0.05000 | valid RMSE 0.056831
+Epoch 26/200 | total 0.011305 estimate 0.008219 obs-beta-nll -0.042910 dyn-beta-nll -0.041667 gate 0.692942 gate-weight 0.05000 | valid RMSE 0.057106
+Early stopping at epoch 26
+Best epoch: 1 | test RMSE: 0.019111 | test MAPE: 0.016904
+Artifacts saved to /kaggle/working/paso_no_spline_xjtu_results/single/XJTU_batch2/PASO-M/no_local/split_battery_42/train_seed_42/run_d4b2cd4bc73c

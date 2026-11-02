@@ -1,0 +1,11 @@
+{
+  "status": "complete",
+  "integrity_schema_version": 2,
+  "evaluation_schema_version": 2,
+  "objective_name": "PASO-4",
+  "objective_schema_version": 1,
+  "run_signature": "8e91c7f5a879",
+  "best_epoch": 1,
+  "primary_task": "current_estimation",
+  "primary_test_RMSE": 0.01836026750791559
+}
