@@ -115,6 +115,45 @@ def validate_cache_provenance(payload, expected, cache_path):
     return True
 
 
+LABEL_POLICY = (
+    "label-masking: every cycle with an extractable input window is kept as an input "
+    "observation; an SOH label outside the valid range (or non-finite) is stored as NaN "
+    "with label_valid=False and only excludes that cycle as a training/scoring endpoint."
+)
+
+
+def classify_soh_label(capacity_ah, nominal_capacity_ah, min_valid_soh, max_valid_soh):
+    """Return (soh_or_nan, label_valid, audit_key) without discarding the cycle.
+
+    The label never decides whether a cycle's curve enters the input history.
+    """
+
+    try:
+        soh_value = float(capacity_ah) / float(nominal_capacity_ah)
+    except (TypeError, ValueError, ZeroDivisionError):
+        soh_value = float("nan")
+    if soh_value != soh_value or soh_value in (float("inf"), float("-inf")):
+        return float("nan"), False, "masked_label_nonfinite"
+    if soh_value < float(min_valid_soh):
+        return float("nan"), False, "masked_label_below_min"
+    if soh_value > float(max_valid_soh):
+        return float("nan"), False, "masked_label_above_max"
+    return soh_value, True, "valid_label_cycles"
+
+
+def new_label_audit(**extra):
+    audit = {
+        "label_policy": "mask",
+        "kept_input_cycles": 0,
+        "valid_label_cycles": 0,
+        "masked_label_nonfinite": 0,
+        "masked_label_below_min": 0,
+        "masked_label_above_max": 0,
+    }
+    audit.update(extra)
+    return audit
+
+
 def aggregate_cohort_audit(batteries):
     totals = {}
     battery_audits = {}
@@ -127,7 +166,7 @@ def aggregate_cohort_audit(batteries):
             if isinstance(value, (int, float)):
                 totals[key] = totals.get(key, 0) + int(value)
     return {
-        "policy": "Fixed SOH cohort thresholds are applied before splitting and are fully counted.",
+        "policy": LABEL_POLICY,
         "totals": totals,
         "by_battery": battery_audits,
     }

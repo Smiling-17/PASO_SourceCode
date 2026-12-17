@@ -9,14 +9,20 @@ import torch
 
 try:
     from utils.data_integrity import (
+        LABEL_POLICY,
         aggregate_cohort_audit,
         build_source_provenance,
+        classify_soh_label,
+        new_label_audit,
         validate_cache_provenance,
     )
 except ImportError:  # pragma: no cover - package-style imports
     from .data_integrity import (
+        LABEL_POLICY,
         aggregate_cohort_audit,
         build_source_provenance,
+        classify_soh_label,
+        new_label_audit,
         validate_cache_provenance,
     )
 
@@ -35,6 +41,8 @@ CURRENT_HIGH_A = 0.5
 MIN_CHARGE_CURRENT_A = 0.01
 MIN_VALID_SOH = 0.5
 MAX_VALID_SOH = 1.2
+REFERENCE_CYCLE = 10
+EXTRACTOR_VERSION = 3
 
 
 def _safe_array(values):
@@ -269,6 +277,14 @@ def extract_cycle_features(
     }
 
 
+def _resolve_reference_cycle(cycle_features, preferred_cycle=REFERENCE_CYCLE):
+    if preferred_cycle in cycle_features:
+        return int(preferred_cycle)
+    if not cycle_features:
+        return None
+    return int(min(cycle_features.keys(), key=lambda c: (abs(c - preferred_cycle), c)))
+
+
 def _resolve_reference(cycle_features, preferred_cycle=10):
     if preferred_cycle in cycle_features:
         return cycle_features[preferred_cycle]
@@ -298,8 +314,8 @@ def process_mit_json_file(file_info, curve_len=100):
     summary = payload.get("summary", {})
     interpolated = payload.get("cycles_interpolated", {})
     capacity_by_cycle = _summary_map(summary, "discharge_capacity")
-    if not capacity_by_cycle:
-        return None
+    timestamps = summary.get("date_time_iso", []) or []
+    first_timestamp = str(timestamps[0]) if len(timestamps) else ""
 
     required = ["cycle_index", "voltage", "current", "charge_capacity", "step_type"]
     missing = [key for key in required if key not in interpolated]
@@ -353,8 +369,8 @@ def process_mit_json_file(file_info, curve_len=100):
     cycle_features = {}
     for cycle, start, count in zip(unique_cycles, starts, counts):
         cycle_int = int(cycle)
-        if cycle_int not in capacity_by_cycle:
-            continue
+        # Input eligibility depends only on the observed charge window, never on
+        # whether a discharge-capacity label exists for this cycle.
         stop = int(start + count)
         extracted = extract_cycle_features(
             voltage[start:stop],
@@ -367,40 +383,33 @@ def process_mit_json_file(file_info, curve_len=100):
         if extracted is not None:
             cycle_features[cycle_int] = extracted
 
-    reference = _resolve_reference(cycle_features, preferred_cycle=10)
-    if reference is None:
+    reference_cycle = _resolve_reference_cycle(cycle_features, preferred_cycle=REFERENCE_CYCLE)
+    if reference_cycle is None:
         return None
+    reference = cycle_features[reference_cycle]
 
     cycles = []
     stats = []
     curves = []
     soh = []
+    label_valid = []
     capacity_ah_values = []
     rows_voltage = []
     rows_current = []
-    cohort_audit = {
-        "cycles_with_discharge_capacity_label": int(len(capacity_by_cycle)),
-        "cycles_with_extractable_window": int(len(cycle_features)),
-        "rejected_nonfinite_soh": 0,
-        "rejected_soh_below_min": 0,
-        "rejected_soh_above_max": 0,
-        "accepted_cycles": 0,
-    }
+    cohort_audit = new_label_audit(
+        cycles_with_discharge_capacity_label=int(len(capacity_by_cycle)),
+        cycles_with_extractable_window=int(len(cycle_features)),
+    )
     ref_v = reference["voltage_curve"]
     ref_q = reference["capacity_curve"]
 
     for cycle in sorted(cycle_features.keys()):
         capacity_ah = float(capacity_by_cycle.get(cycle, math.nan))
-        soh_value = capacity_ah / MIT_NOMINAL_CAPACITY_AH
-        if not np.isfinite(soh_value):
-            cohort_audit["rejected_nonfinite_soh"] += 1
-            continue
-        if soh_value < MIN_VALID_SOH:
-            cohort_audit["rejected_soh_below_min"] += 1
-            continue
-        if soh_value > MAX_VALID_SOH:
-            cohort_audit["rejected_soh_above_max"] += 1
-            continue
+        soh_value, is_valid, audit_key = classify_soh_label(
+            capacity_ah, MIT_NOMINAL_CAPACITY_AH, MIN_VALID_SOH, MAX_VALID_SOH
+        )
+        cohort_audit[audit_key] += 1
+        cohort_audit["kept_input_cycles"] += 1
 
         item = cycle_features[cycle]
         curve = np.stack(
@@ -419,9 +428,9 @@ def process_mit_json_file(file_info, curve_len=100):
         curves.append(curve)
         capacity_ah_values.append(capacity_ah)
         soh.append(soh_value)
+        label_valid.append(bool(is_valid))
         rows_voltage.append(item["rows_voltage_window"])
         rows_current.append(item["rows_current_window"])
-        cohort_audit["accepted_cycles"] += 1
 
     if not cycles:
         return None
@@ -436,6 +445,10 @@ def process_mit_json_file(file_info, curve_len=100):
         "barcode": str(payload.get("barcode", file_info.get("barcode", ""))),
         "channel_id": int(payload.get("channel_id", file_info.get("channel_id", -1))),
         "nominal_capacity_ah": float(MIT_NOMINAL_CAPACITY_AH),
+        "first_timestamp": str(first_timestamp),
+        "reference_cycle": int(reference_cycle),
+        "label_valid": torch.tensor(label_valid, dtype=torch.bool),
+        "merged_records": [],
         "cycles": torch.tensor(cycles, dtype=torch.long),
         "stats": torch.tensor(np.asarray(stats, dtype=np.float32), dtype=torch.float32),
         "curves": torch.tensor(np.asarray(curves, dtype=np.float32), dtype=torch.float32),
@@ -455,6 +468,83 @@ def process_mit_json_file(file_info, curve_len=100):
     return battery
 
 
+def merge_physical_cells(batteries):
+    """Merge records that share a cell barcode into one physical-cell sequence.
+
+    Five 2017-05-12 cells were stopped and later resumed as separate records
+    (cycle index restarts at 0). Following Severson et al., each continuation is
+    appended to its first run. Records are ordered by their first recorded
+    timestamp (label-independent metadata). Continuation cycles are renumbered
+    to follow the first run, the cycle-number context feature is updated, and
+    delta channels are recomputed against the first run's reference curve.
+    """
+
+    by_barcode = {}
+    for battery_id, battery in batteries.items():
+        barcode = str(battery.get("barcode", "")).strip()
+        key = barcode if barcode else "__no_barcode__::{}".format(battery_id)
+        by_barcode.setdefault(key, []).append(battery_id)
+
+    merged = {}
+    merge_log = []
+    for key, members in sorted(by_barcode.items()):
+        members = sorted(
+            members,
+            key=lambda bid: (str(batteries[bid].get("first_timestamp", "")), str(bid)),
+        )
+        base = dict(batteries[members[0]])
+        if len(members) > 1:
+            base_curves = base["curves"]
+            ref_v = base_curves[0, 0] - base_curves[0, 2]
+            ref_q = base_curves[0, 1] - base_curves[0, 3]
+            for other_id in members[1:]:
+                other = batteries[other_id]
+                offset = int(base["cycles"].max().item()) + 1
+                new_cycles = other["cycles"].long() + offset
+                curves = other["curves"].clone()
+                curves[:, 2] = curves[:, 0] - ref_v
+                curves[:, 3] = curves[:, 1] - ref_q
+                stats = other["stats"].clone()
+                stats[:, 16] = new_cycles.float()
+                for name, value in (
+                    ("cycles", new_cycles),
+                    ("curves", curves),
+                    ("stats", stats),
+                    ("soh", other["soh"]),
+                    ("capacity_ah", other["capacity_ah"]),
+                    ("label_valid", other["label_valid"]),
+                    ("rows_voltage_window", other["rows_voltage_window"]),
+                    ("rows_current_window", other["rows_current_window"]),
+                ):
+                    base[name] = torch.cat([base[name], value], dim=0)
+                audit = dict(base["cohort_filter_audit"])
+                for audit_key, audit_value in other["cohort_filter_audit"].items():
+                    if isinstance(audit_value, (int, float)) and not isinstance(audit_value, bool):
+                        audit[audit_key] = audit.get(audit_key, 0) + int(audit_value)
+                base["cohort_filter_audit"] = audit
+                base["merged_records"] = list(base.get("merged_records", [])) + [
+                    {
+                        "battery_id": str(other_id),
+                        "source_json": str(other.get("source_json", "")),
+                        "first_timestamp": str(other.get("first_timestamp", "")),
+                        "cycle_offset": int(offset),
+                        "original_cycle_range": [
+                            int(other["cycles"].min().item()),
+                            int(other["cycles"].max().item()),
+                        ],
+                    }
+                ]
+            merge_log.append(
+                {
+                    "barcode": key,
+                    "kept_battery_id": str(members[0]),
+                    "merged_battery_ids": [str(item) for item in members[1:]],
+                }
+            )
+        merged[str(members[0])] = base
+    return merged, merge_log
+
+
 def _safe_torch_load(path):
     try:
         return torch.load(str(path), map_location="cpu", weights_only=False)
@@ -464,9 +554,11 @@ def _safe_torch_load(path):
 
 def default_cache_path(cache_dir, curve_len=100, max_batteries=None):
     cache_dir = Path(cache_dir)
-    name = "mit_curve_cache_json_L{}.pt".format(int(curve_len))
+    name = "mit_curve_cache_json_v{}_L{}.pt".format(EXTRACTOR_VERSION, int(curve_len))
     if max_batteries is not None:
-        name = "mit_curve_cache_json_L{}_debug{}.pt".format(int(curve_len), int(max_batteries))
+        name = "mit_curve_cache_json_v{}_L{}_debug{}.pt".format(
+            EXTRACTOR_VERSION, int(curve_len), int(max_batteries)
+        )
     return cache_dir / name
 
 
@@ -486,11 +578,14 @@ def build_mit_cache(
         raw_root=raw_root,
         source_files=[item["path"] for item in discovered],
         extractor="PASO.no_spline.MIT",
-        extractor_version=2,
+        extractor_version=EXTRACTOR_VERSION,
         parameters={
             "curve_len": int(curve_len),
             "max_batteries": max_batteries,
             "valid_soh_range": [MIN_VALID_SOH, MAX_VALID_SOH],
+            "label_policy": "mask",
+            "physical_cell_merge": "barcode, ordered by first timestamp",
+            "reference_cycle": REFERENCE_CYCLE,
             "voltage_window": [VOLTAGE_LOW, VOLTAGE_HIGH],
             "current_window_A": [CURRENT_LOW_A, CURRENT_HIGH_A],
             "duration_policy": "within-window timestamps only; zero if unavailable",
@@ -533,6 +628,9 @@ def build_mit_cache(
             continue
         batteries[battery["battery_id"]] = battery
 
+    record_count = len(batteries)
+    batteries, merge_log = merge_physical_cells(batteries)
+
     payload = {
         "dataset": "MIT",
         "raw_root": str(Path(raw_root)),
@@ -541,7 +639,10 @@ def build_mit_cache(
         "voltage_window": [float(VOLTAGE_LOW), float(VOLTAGE_HIGH)],
         "current_window_a": [float(CURRENT_LOW_A), float(CURRENT_HIGH_A)],
         "source_json_count": int(len(discovered)),
+        "processed_record_count": int(record_count),
         "processed_battery_count": int(len(batteries)),
+        "physical_cell_merge_log": merge_log,
+        "label_policy": LABEL_POLICY,
         "skipped": skipped,
         "batteries": batteries,
         "file_manifest": discovered,

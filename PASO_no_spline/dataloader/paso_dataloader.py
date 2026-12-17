@@ -22,7 +22,7 @@ except ImportError:  # pragma: no cover - package-style imports
 
 
 DATASET_NAMES = ("HUST", "MIT", "TJU", "XJTU")
-INTEGRITY_SCHEMA_VERSION = 2
+INTEGRITY_SCHEMA_VERSION = 3
 EVALUATION_SCHEMA_VERSION = 2
 BASE_CONTEXT_DIM = 21
 TJU_NOMINAL_AH = {0: 3.5, 1: 3.5, 2: 2.5}
@@ -122,8 +122,9 @@ def harmonize_curve(
     delta_v = curve[2] / v_span
     delta_q = curve[3] / q_nom
     if cycle is not None and int(cycle) < int(reference_cycle):
-        # Cached deltas use cycle 10 as their reference. Before that cycle,
-        # exposing them would leak a future raw curve into the current input.
+        # Cached deltas use the battery's own reference cycle (cycle 10 when
+        # available). Before that cycle, exposing them would leak a future raw
+        # curve into the current input.
         delta_v = torch.zeros_like(delta_v)
         delta_q = torch.zeros_like(delta_q)
     dqdv = _finite_difference_dqdv(voltage, capacity)
@@ -212,6 +213,41 @@ class RobustNormalizer:
         }
 
 
+def battery_reference_cycle(battery, default=10):
+    return int(battery.get("reference_cycle", default))
+
+
+def label_valid_mask(battery):
+    """Endpoint eligibility: a finite, in-range SOH label. Never used for inputs."""
+
+    soh = battery["soh"].reshape(-1).float()
+    valid = torch.isfinite(soh)
+    if "label_valid" in battery:
+        valid = valid & battery["label_valid"].reshape(-1).bool()
+    return valid
+
+
+def filter_label_valid_samples(batteries, samples):
+    kept = []
+    removed = 0
+    masks = {}
+    for bid, pos1, pos2 in samples:
+        bid = str(bid)
+        if bid not in masks:
+            masks[bid] = label_valid_mask(batteries[bid])
+        mask = masks[bid]
+        if bool(mask[int(pos1)]) and bool(mask[int(pos2)]):
+            kept.append((bid, int(pos1), int(pos2)))
+        else:
+            removed += 1
+    return kept, removed
+
+
+def physical_cell_id(battery, battery_id):
+    barcode = str(battery.get("barcode", "") or "").strip()
+    return barcode if barcode else str(battery_id)
+
+
 def _sample_positions(samples, seq_len, seq_stride):
     positions = set()
     for bid, pos1, pos2 in samples:
@@ -294,6 +330,7 @@ def fit_source_normalizer(
                 bundle.nominal_capacity_ah,
                 bundle.voltage_window,
                 cycle=cycle,
+                reference_cycle=battery_reference_cycle(battery),
             )
         )
         contexts.append(
@@ -351,6 +388,7 @@ class PASODataset(Dataset):
             self.bundle.nominal_capacity_ah,
             self.bundle.voltage_window,
             cycle=int(battery["cycles"][position].item()),
+            reference_cycle=battery_reference_cycle(battery),
         )
         return self.normalizer.curve(raw)
 
@@ -441,11 +479,25 @@ def _all_samples(bundle):
                 next_position = cycle_to_position.get(int(cycle.item()) + 1)
                 if next_position is not None:
                     samples.append((bid, i, next_position))
+    samples, _ = filter_label_valid_samples(bundle.batteries, samples)
     return samples
 
 
 def _bundle_from_existing(family, name, domain_id, loaders, datasets, split, cache_path, info=None):
     batteries = datasets["train"].batteries
+    info = dict(info or {})
+    samples = {}
+    endpoint_audit = {}
+    for phase in ("train", "valid", "test"):
+        raw_samples = list(datasets[phase].samples)
+        kept, removed = filter_label_valid_samples(batteries, raw_samples)
+        samples[phase] = kept
+        endpoint_audit[phase] = {
+            "adjacent_pairs": len(raw_samples),
+            "label_valid_pairs": len(kept),
+            "pairs_without_valid_labels": int(removed),
+        }
+    info["label_mask_endpoint_audit"] = endpoint_audit
     nominal = None
     if family == "HUST":
         nominal = 1.1
@@ -460,13 +512,13 @@ def _bundle_from_existing(family, name, domain_id, loaders, datasets, split, cac
         name=name,
         domain_id=int(domain_id),
         batteries=batteries,
-        samples={phase: list(datasets[phase].samples) for phase in ("train", "valid", "test")},
+        samples=samples,
         split=split,
         nominal_capacity_ah=nominal,
         voltage_window=VOLTAGE_WINDOWS[family],
         current_unit="mA" if family in ("HUST", "TJU") else "A",
         cache_path=str(cache_path),
-        dataset_info=info or {},
+        dataset_info=info,
     )
 
 
@@ -488,8 +540,14 @@ def build_domain_bundles(
     selected_batch=0,
     cache_hash_mode="metadata",
     paper_test_ids=None,
+    families=None,
+    all_batches=False,
 ):
-    requested = set(DATASET_NAMES if selected_dataset is None else [str(selected_dataset).upper()])
+    if selected_dataset is None:
+        requested = set(DATASET_NAMES if not families else [str(f).upper() for f in families])
+    else:
+        requested = {str(selected_dataset).upper()}
+    single_batch = selected_dataset is not None and not all_batches
     bundles = []
     domain_id = 0
     common = dict(
@@ -527,7 +585,7 @@ def build_domain_bundles(
         domain_id += 1
 
     if "TJU" in requested:
-        batches = range(3) if selected_dataset is None else [int(selected_batch)]
+        batches = [int(selected_batch)] if single_batch else range(3)
         for batch in batches:
             loaders, datasets, split, _, cache_path, info = create_tju_hybrid_loaders(
                 raw_root=roots["TJU"],
@@ -542,7 +600,7 @@ def build_domain_bundles(
             domain_id += 1
 
     if "XJTU" in requested:
-        batches = range(6) if selected_dataset is None else [int(selected_batch)]
+        batches = [int(selected_batch)] if single_batch else range(6)
         for batch in batches:
             loaders, datasets, split, _, cache_path, info = create_xjtu_hybrid_loaders(
                 raw_root=roots["XJTU"],
@@ -651,7 +709,7 @@ def _overlap_report(left, right):
     }
 
 
-def _split_audit_samples(samples, seq_len=10, seq_stride=3):
+def _split_audit_samples(samples, seq_len=10, seq_stride=3, physical_ids=None):
     phase_sets = {
         phase: {(str(bid), int(pos1), int(pos2)) for bid, pos1, pos2 in samples[phase]}
         for phase in ("train", "valid", "test")
@@ -672,6 +730,11 @@ def _split_audit_samples(samples, seq_len=10, seq_stride=3):
         phase: set(_sample_positions(samples[phase], seq_len, seq_stride))
         for phase in phase_sets
     }
+    physical_ids = physical_ids or {}
+    physical_sets = {
+        phase: {physical_ids.get(bid, bid) for bid in battery_sets[phase]}
+        for phase in phase_sets
+    }
     comparisons = (("train", "valid"), ("train", "test"), ("valid", "test"))
     report = {
         "sample_overlap_counts": {
@@ -682,6 +745,11 @@ def _split_audit_samples(samples, seq_len=10, seq_stride=3):
             "{}_{}".format(left, right): len(battery_sets[left] & battery_sets[right])
             for left, right in comparisons
         },
+        "physical_cell_overlap_counts": {
+            "{}_{}".format(left, right): len(physical_sets[left] & physical_sets[right])
+            for left, right in comparisons
+        },
+        "physical_cell_id_source": "barcode when available, otherwise battery_id",
         "endpoint_overlap": {
             "{}_{}".format(left, right): _overlap_report(endpoint_sets[left], endpoint_sets[right])
             for left, right in comparisons
@@ -698,6 +766,7 @@ def _split_audit_samples(samples, seq_len=10, seq_stride=3):
         },
     }
     report["battery_disjoint"] = not any(report["battery_overlap_counts"].values())
+    report["physical_cell_disjoint"] = not any(report["physical_cell_overlap_counts"].values())
     report["endpoint_disjoint"] = not any(
         value["count"] for value in report["endpoint_overlap"].values()
     )
@@ -706,14 +775,26 @@ def _split_audit_samples(samples, seq_len=10, seq_stride=3):
     )
     report["primary_claim_eligible"] = bool(
         report["battery_disjoint"]
+        and report["physical_cell_disjoint"]
         and report["endpoint_disjoint"]
         and report["input_history_disjoint"]
     )
     return report
 
 
+def _physical_id_map(bundle):
+    return {
+        str(bid): physical_cell_id(battery, bid) for bid, battery in bundle.batteries.items()
+    }
+
+
 def _split_audit(bundle, seq_len=10, seq_stride=3):
-    return _split_audit_samples(bundle.samples, seq_len=seq_len, seq_stride=seq_stride)
+    return _split_audit_samples(
+        bundle.samples,
+        seq_len=seq_len,
+        seq_stride=seq_stride,
+        physical_ids=_physical_id_map(bundle),
+    )
 
 
 def _cohort_audit_by_phase(bundle, samples_by_phase):
@@ -726,12 +807,14 @@ def _cohort_audit_by_phase(bundle, samples_by_phase):
 
     filtering_applied = str(bundle.family).upper() in ("MIT", "TJU", "XJTU")
     result = {
-        "target_dependent_filtering_applied": filtering_applied,
+        "target_dependent_filtering_applied": False,
+        "label_mask_applied": filtering_applied,
         "policy": (
-            "Fixed SOH cohort filtering is performed before splitting; numeric "
-            "extractor counters are summed over the unique batteries assigned to each phase."
+            "Label masking: every extractable cycle stays in the input history; SOH labels "
+            "outside the valid range are masked and only exclude scoring/training endpoints. "
+            "Numeric extractor counters are summed over the batteries assigned to each phase."
             if filtering_applied
-            else "No target-dependent SOH cohort filter is applied by this extractor."
+            else "No SOH label mask is applied by this extractor."
         ),
         "by_phase": {},
     }
@@ -779,12 +862,17 @@ def create_paso_loaders(
     soh_bin_width=0.02,
     cache_hash_mode="metadata",
     paper_split_manifest=None,
+    families=None,
+    holdout_batch=None,
 ):
     experiment = str(experiment).lower()
-    if experiment not in ("single", "joint", "lodo"):
+    if experiment not in ("single", "joint", "lodo", "lopo"):
         raise ValueError("Unsupported experiment: {}".format(experiment))
-    selected = str(dataset).upper() if experiment == "single" else None
-    effective_split = "battery" if experiment == "lodo" else split_mode
+    selected = str(dataset).upper() if experiment in ("single", "lopo") else None
+    if experiment == "lopo":
+        if selected not in ("TJU", "XJTU") or holdout_batch is None:
+            raise ValueError("LOPO needs --dataset TJU|XJTU and --holdout_batch.")
+    effective_split = "battery" if experiment in ("lodo", "lopo") else split_mode
     paper_test_ids, paper_manifest_audit = load_paper_split_manifest(paper_split_manifest)
     bundles = build_domain_bundles(
         roots=roots,
@@ -804,6 +892,8 @@ def create_paso_loaders(
         selected_batch=batch,
         cache_hash_mode=cache_hash_mode,
         paper_test_ids=paper_test_ids,
+        families=families,
+        all_batches=(experiment == "lopo"),
     )
 
     if effective_split in ("battery", "paper"):
@@ -819,11 +909,19 @@ def create_paso_loaders(
     holdout = str(holdout_dataset).upper() if holdout_dataset else None
     if experiment == "lodo" and holdout not in DATASET_NAMES:
         raise ValueError("--holdout_dataset is required for LODO.")
-    source_bundles = [b for b in bundles if b.family != holdout]
-    target_bundles = [b for b in bundles if b.family == holdout]
-    if experiment != "lodo":
+    if experiment == "lodo":
+        source_bundles = [b for b in bundles if b.family != holdout]
+        target_bundles = [b for b in bundles if b.family == holdout]
+    elif experiment == "lopo":
+        holdout_name = "{}_batch{}".format(selected, int(holdout_batch))
+        source_bundles = [b for b in bundles if b.name != holdout_name]
+        target_bundles = [b for b in bundles if b.name == holdout_name]
+        if len(target_bundles) != 1:
+            raise ValueError("LOPO holdout {} not found.".format(holdout_name))
+    else:
         source_bundles = bundles
         target_bundles = []
+    transfer = experiment in ("lodo", "lopo")
 
     if quick_debug:
         phase_limits = {"train": 256, "valid": 128, "test": 128}
@@ -859,7 +957,7 @@ def create_paso_loaders(
             per_domain[bundle.name][phase] = ds
 
     effective_lodo_test = {}
-    if experiment == "lodo":
+    if transfer:
         phase_datasets["test"] = []
         for domain_offset, bundle in enumerate(target_bundles):
             all_samples = _all_samples(bundle)
@@ -914,13 +1012,13 @@ def create_paso_loaders(
     effective_domain_samples = {}
     target_names = {bundle.name for bundle in target_bundles}
     for bundle in bundles:
-        if experiment == "lodo" and bundle.name in target_names:
+        if transfer and bundle.name in target_names:
             effective_domain_samples[bundle.name] = {
                 "train": [],
                 "valid": [],
                 "test": effective_lodo_test.get(bundle.name, []),
             }
-        elif experiment == "lodo":
+        elif transfer:
             effective_domain_samples[bundle.name] = {
                 "train": list(bundle.samples["train"]),
                 "valid": list(bundle.samples["valid"]),
@@ -936,6 +1034,7 @@ def create_paso_loaders(
             effective_domain_samples[b.name],
             seq_len=seq_len,
             seq_stride=seq_stride,
+            physical_ids=_physical_id_map(b),
         )
         for b in bundles
     }
@@ -957,7 +1056,7 @@ def create_paso_loaders(
         and all(audit["primary_claim_eligible"] for audit in domain_audits.values())
     )
     paper_comparison_eligible = bool(
-        experiment != "lodo"
+        not transfer
         and effective_split == "paper"
         and not quick_debug
         and not fallback_domains
@@ -985,6 +1084,8 @@ def create_paso_loaders(
         "experiment": experiment,
         "requested_dataset": selected,
         "holdout_dataset": holdout,
+        "holdout_batch": None if holdout_batch is None else int(holdout_batch),
+        "families": None if not families else [str(f).upper() for f in families],
         "split_mode": effective_split,
         "split_seed": int(split_seed),
         "training_seed": int(training_seed),
@@ -1015,7 +1116,7 @@ def create_paso_loaders(
                     b, effective_domain_samples[b.name]
                 ),
                 "effective_test_uses_all_target_pairs": bool(
-                    experiment == "lodo" and b.name in target_names
+                    transfer and b.name in target_names
                 ),
             }
             for b in bundles
@@ -1038,7 +1139,7 @@ def create_paso_loaders(
         ),
         "paper_comparison_ineligibility_reasons": (
             ineligibility_reasons
-            + (["lodo_is_not_a_within_dataset_paper_comparison"] if experiment == "lodo" else [])
+            + (["transfer_is_not_a_within_dataset_paper_comparison"] if transfer else [])
             + (["split_mode_is_not_paper"] if effective_split != "paper" else [])
             + (
                 ["uncertified_paper_test_mapping:{}".format(",".join(uncertified_paper_domains))]
@@ -1051,9 +1152,9 @@ def create_paso_loaders(
                 set(b.name for b in target_bundles)
                 & set(item["domain"] for item in normalizer.source_manifest)
             ),
-            "target_used_for_pretraining": False if experiment == "lodo" else None,
-            "target_used_for_model_selection": False if experiment == "lodo" else None,
-            "target_used_for_calibration": False if experiment == "lodo" else None,
+            "target_used_for_pretraining": False if transfer else None,
+            "target_used_for_model_selection": False if transfer else None,
+            "target_used_for_calibration": False if transfer else None,
         },
     }
     return loaders, {"train": train_dataset, "valid": valid_dataset, "test": test_dataset}, per_domain, normalizer, manifest

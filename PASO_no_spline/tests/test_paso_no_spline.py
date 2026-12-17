@@ -346,3 +346,247 @@ def test_split_seed_and_training_seed_both_affect_run_identity():
     first = run_signature(SimpleNamespace(**base))
     assert first != run_signature(SimpleNamespace(**dict(base, split_seed=43)))
     assert first != run_signature(SimpleNamespace(**dict(base, seed=43)))
+
+
+# --------------------------------------------------------------------------
+# Revision: label masking, physical-cell identity, LOPO, resume
+# --------------------------------------------------------------------------
+
+
+def _synthetic_bundle(n_cycles=40, seed=0, soh_override=None, barcode=""):
+    from PASO_no_spline.dataloader.paso_dataloader import DomainBundle
+
+    generator = torch.Generator().manual_seed(seed)
+    curves = torch.randn(n_cycles, 4, 20, generator=generator)
+    curves[:, 0] = torch.linspace(3.4, 3.6, 20)
+    stats = torch.rand(n_cycles, 17, generator=generator)
+    cycles = torch.arange(1, n_cycles + 1)
+    stats[:, 16] = cycles.float()
+    soh = torch.linspace(1.0, 0.8, n_cycles).reshape(-1, 1)
+    if soh_override is not None:
+        soh = soh_override.clone().reshape(-1, 1)
+    label_valid = torch.isfinite(soh.reshape(-1)) & (soh.reshape(-1) >= 0.5) & (soh.reshape(-1) <= 1.2)
+    soh = torch.where(label_valid.reshape(-1, 1), soh, torch.full_like(soh, float("nan")))
+    battery = {
+        "cycles": cycles,
+        "curves": curves,
+        "stats": stats,
+        "soh": soh,
+        "capacity_ah": soh * 1.1,
+        "label_valid": label_valid,
+        "reference_cycle": 10,
+        "barcode": barcode,
+    }
+    return DomainBundle(
+        family="TJU",
+        name="TJU_batch0",
+        domain_id=0,
+        batteries={"cell": battery},
+        samples={"train": [], "valid": [], "test": []},
+        split={},
+        nominal_capacity_ah=1.1,
+        voltage_window=(3.4, 3.6),
+        current_unit="mA",
+        cache_path="",
+        dataset_info={},
+    )
+
+
+def _adjacent_samples(bundle):
+    cycles = bundle.batteries["cell"]["cycles"]
+    return [("cell", i, i + 1) for i in range(len(cycles) - 1)]
+
+
+def test_changing_any_label_never_changes_model_inputs():
+    from PASO_no_spline.dataloader.paso_dataloader import (
+        PASODataset,
+        filter_label_valid_samples,
+        fit_source_normalizer,
+    )
+
+    reference = _synthetic_bundle()
+    samples = _adjacent_samples(reference)
+    reference.samples["train"] = samples
+    normalizer = fit_source_normalizer([reference], seq_len=5, seq_stride=3)
+    corrupted_soh = torch.linspace(1.0, 0.8, 40)
+    corrupted_soh[[7, 20, 33]] = torch.tensor([0.01, 1.45, float("nan")])
+    corrupted_soh[25] = 0.3
+    corrupted = _synthetic_bundle(soh_override=corrupted_soh)
+    keep, removed = filter_label_valid_samples(corrupted.batteries, samples)
+    assert removed > 0
+    base_dataset = PASODataset(reference, samples, normalizer, seq_len=5, seq_stride=3)
+    changed_dataset = PASODataset(corrupted, samples, normalizer, seq_len=5, seq_stride=3)
+    input_keys = (
+        "history_curves",
+        "history_context",
+        "history_cycles",
+        "history_mask",
+        "next_curve",
+        "next_context",
+        "cycle_gap",
+    )
+    for index in range(len(samples)):
+        base_item = base_dataset[index]
+        changed_item = changed_dataset[index]
+        for key in input_keys:
+            assert torch.equal(base_item[key], changed_item[key]), (index, key)
+    # Invalid labels only remove scoring endpoints; histories still span them.
+    for bid, pos1, pos2 in keep:
+        for pos in (pos1, pos2):
+            assert torch.isfinite(corrupted.batteries[bid]["soh"][pos]).all()
+    assert any(pos1 > 7 and pos1 - 3 * 4 <= 7 for _, pos1, _ in keep)
+
+
+def test_label_classification_masks_instead_of_dropping():
+    from PASO_no_spline.utils.data_integrity import classify_soh_label
+
+    assert classify_soh_label(1.0, 1.1, 0.5, 1.2)[1]
+    for capacity, key in (
+        (0.02, "masked_label_below_min"),
+        (1.6, "masked_label_above_max"),
+        (float("nan"), "masked_label_nonfinite"),
+    ):
+        value, valid, audit_key = classify_soh_label(capacity, 1.1, 0.5, 1.2)
+        assert not valid and audit_key == key and value != value
+
+
+def test_reference_cycle_of_each_battery_controls_delta_zeroing():
+    raw = torch.randn(4, 40)
+    raw[0] = torch.linspace(3.4, 3.6, 40)
+    late = harmonize_curve(raw, 1.1, (3.4, 3.6), cycle=11, reference_cycle=12)
+    assert torch.count_nonzero(late[2]) == 0 and torch.count_nonzero(late[3]) == 0
+    after = harmonize_curve(raw, 1.1, (3.4, 3.6), cycle=12, reference_cycle=12)
+    assert torch.count_nonzero(after[2]) > 0
+
+
+def test_mit_continuation_records_merge_into_one_physical_cell():
+    from PASO_no_spline.utils.mit_curve_extraction import merge_physical_cells
+
+    def record(first_timestamp, n, start_cycle, barcode, level):
+        curves = torch.rand(n, 4, 10)
+        reference = torch.rand(2, 10)
+        curves[:, 2] = curves[:, 0] - reference[0]
+        curves[:, 3] = curves[:, 1] - reference[1]
+        stats = torch.rand(n, 17)
+        cycles = torch.arange(start_cycle, start_cycle + n)
+        stats[:, 16] = cycles.float()
+        return {
+            "barcode": barcode,
+            "first_timestamp": first_timestamp,
+            "cycles": cycles,
+            "curves": curves,
+            "stats": stats,
+            "soh": torch.full((n, 1), level),
+            "capacity_ah": torch.full((n, 1), level * 1.1),
+            "label_valid": torch.ones(n, dtype=torch.bool),
+            "rows_voltage_window": torch.ones(n, dtype=torch.long),
+            "rows_current_window": torch.ones(n, dtype=torch.long),
+            "cohort_filter_audit": {"kept_input_cycles": n},
+            "merged_records": [],
+        }
+
+    batteries = {
+        "b-1": record("2017-07-01T00:00:00", 5, 0, "EL1", 0.9),
+        "b-2": record("2017-05-13T00:00:00", 8, 0, "EL1", 1.0),
+        "b-3": record("2017-05-13T00:00:00", 6, 0, "EL2", 1.0),
+    }
+    merged, log = merge_physical_cells(batteries)
+    assert sorted(merged) == ["b-2", "b-3"]
+    cell = merged["b-2"]
+    assert cell["cycles"].tolist() == list(range(0, 8)) + list(range(8, 13))
+    assert torch.equal(cell["stats"][:, 16], cell["cycles"].float())
+    first_reference_v = batteries["b-2"]["curves"][0, 0] - batteries["b-2"]["curves"][0, 2]
+    assert torch.allclose(cell["curves"][8:, 2], cell["curves"][8:, 0] - first_reference_v)
+    assert cell["cohort_filter_audit"]["kept_input_cycles"] == 13
+    assert log and log[0]["merged_battery_ids"] == ["b-1"]
+
+
+def test_split_audit_rejects_shared_barcode_across_partitions():
+    samples = {
+        "train": [("rec-a", 0, 1)],
+        "valid": [("rec-v", 0, 1)],
+        "test": [("rec-b", 0, 1)],
+    }
+    clean = _split_audit_samples(samples, seq_len=3, seq_stride=1)
+    assert clean["primary_claim_eligible"]
+    shared = _split_audit_samples(
+        samples,
+        seq_len=3,
+        seq_stride=1,
+        physical_ids={"rec-a": "EL1", "rec-b": "EL1", "rec-v": "EL2"},
+    )
+    assert not shared["physical_cell_disjoint"]
+    assert not shared["primary_claim_eligible"]
+
+
+def test_infrastructure_options_do_not_change_run_identity():
+    from PASO_no_spline.main_PASO import INFRASTRUCTURE_ARGS
+
+    base = {
+        "experiment": "single",
+        "dataset": "TJU",
+        "batch": 0,
+        "seed": 42,
+        "split_seed": 42,
+        "variant": "full",
+        "output_dir": "a",
+        "cache_dir": "b",
+        "overwrite_run": False,
+        "resume": False,
+        "resume_from": None,
+        "max_train_minutes": 0.0,
+        "final_reserve_minutes": 20.0,
+        "holdout_batch": None,
+        "families": None,
+    }
+    changed = dict(base, resume=True, resume_from="x", max_train_minutes=600.0, output_dir="z")
+    assert {"resume", "resume_from", "max_train_minutes"} <= INFRASTRUCTURE_ARGS
+    assert run_signature(SimpleNamespace(**base)) == run_signature(SimpleNamespace(**changed))
+    lopo = dict(base, experiment="lopo", dataset="XJTU", holdout_batch=2)
+    assert run_signature(SimpleNamespace(**lopo)) != run_signature(SimpleNamespace(**base))
+
+
+def test_tju_extractor_keeps_cycles_with_broken_capacity_labels():
+    import numpy as np
+    import pandas as pd
+    from PASO_no_spline.utils.tju_curve_extraction import TJU_BATCH_DIRS, process_tju_file
+
+    rows = []
+    time_s = 0.0
+    for cycle in range(1, 13):
+        discharge_q = 3200.0 - cycle
+        if cycle == 6:
+            discharge_q = 22.0  # recording fault, as in TJU cycles 26, 52, ...
+        for v in np.linspace(3.3, 4.2, 30):
+            time_s += 10.0
+            rows.append(
+                {
+                    "time/s": time_s,
+                    "Ecell/V": v,
+                    "<I>/mA": 300.0,
+                    "Q charge/mA.h": (v - 3.3) * 3000.0,
+                    "Q discharge/mA.h": 0.0,
+                    "cycle number": float(cycle),
+                }
+            )
+        rows.append(
+            {
+                "time/s": time_s + 5.0,
+                "Ecell/V": 3.0,
+                "<I>/mA": -3500.0,
+                "Q charge/mA.h": 0.0,
+                "Q discharge/mA.h": discharge_q,
+                "cycle number": float(cycle),
+            }
+        )
+    with tempfile.TemporaryDirectory() as root:
+        folder = Path(root) / TJU_BATCH_DIRS[0]
+        folder.mkdir()
+        path = folder / "CY25-05_1-1.csv"
+        pd.DataFrame(rows).to_csv(path, index=False)
+        result = process_tju_file(path, curve_len=20)
+    assert result["cycles"].tolist() == list(range(1, 13))
+    assert not bool(result["label_valid"][5]) and bool(result["label_valid"][4])
+    assert torch.isnan(result["soh"][5]).all()
+    assert result["cohort_filter_audit"]["masked_label_below_min"] == 1
+    assert result["reference_cycle"] == 10

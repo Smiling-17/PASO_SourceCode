@@ -11,14 +11,20 @@ import torch
 
 try:
     from utils.data_integrity import (
+        LABEL_POLICY,
         aggregate_cohort_audit,
         build_source_provenance,
+        classify_soh_label,
+        new_label_audit,
         validate_cache_provenance,
     )
 except ImportError:  # pragma: no cover - package-style imports
     from .data_integrity import (
+        LABEL_POLICY,
         aggregate_cohort_audit,
         build_source_provenance,
+        classify_soh_label,
+        new_label_audit,
         validate_cache_provenance,
     )
 
@@ -50,6 +56,7 @@ MIN_CHARGE_CURRENT_A = 0.01
 MIN_VALID_SOH = 0.5
 MAX_VALID_SOH = 1.2
 REFERENCE_CYCLE = 10
+EXTRACTOR_VERSION = 3
 RAW_CSV_CHUNKSIZE = 300_000
 RAW_CSV_USECOLS = [
     "cycle_index",
@@ -237,9 +244,10 @@ def extract_cycle_features_from_vectors(
     if voltage_curve is None or capacity_curve is None:
         return None
 
+    # Label validity never decides input eligibility (masked downstream).
     capacity_ah = float(discharge_capacity_ah)
     if not np.isfinite(capacity_ah) or capacity_ah <= 0:
-        return None
+        capacity_ah = float("nan")
 
     return {
         "stats16": stats16,
@@ -317,6 +325,7 @@ def process_xjtu_file(path, curve_len=100):
     stats = []
     curves = []
     soh = []
+    label_valid = []
     capacity_ah_values = []
     rows_voltage = []
     rows_current = []
@@ -330,10 +339,7 @@ def process_xjtu_file(path, curve_len=100):
         "cycles_with_extractable_window": int(
             sum(cycle in all_cycle_features for cycle in label_cycles)
         ),
-        "rejected_nonfinite_soh": 0,
-        "rejected_soh_below_min": 0,
-        "rejected_soh_above_max": 0,
-        "accepted_cycles": 0,
+        **new_label_audit(),
     }
 
     for cycle_number in label_cycles:
@@ -351,27 +357,22 @@ def process_xjtu_file(path, curve_len=100):
         ).astype(np.float32)
         stats17 = np.concatenate([item["stats16"], np.asarray([float(cycle_number)], dtype=np.float32)])
         capacity_ah = float(item["capacity_ah"])
-        soh_value = capacity_ah / NOMINAL_CAPACITY_AH
-        if not np.isfinite(soh_value):
-            cohort_audit["rejected_nonfinite_soh"] += 1
-            continue
-        if soh_value < MIN_VALID_SOH:
-            cohort_audit["rejected_soh_below_min"] += 1
-            continue
-        if soh_value > MAX_VALID_SOH:
-            cohort_audit["rejected_soh_above_max"] += 1
-            continue
+        soh_value, is_valid, audit_key = classify_soh_label(
+            capacity_ah, NOMINAL_CAPACITY_AH, MIN_VALID_SOH, MAX_VALID_SOH
+        )
+        cohort_audit[audit_key] += 1
+        cohort_audit["kept_input_cycles"] += 1
 
         cycles.append(int(cycle_number))
         stats.append(stats17)
         curves.append(curve)
         capacity_ah_values.append(capacity_ah)
         soh.append(soh_value)
+        label_valid.append(bool(is_valid))
         rows_voltage.append(item["rows_voltage_window"])
         rows_current.append(item["rows_current_window"])
         desc_values.append(descriptions.get(cycle_number, ""))
         is_capacity_test.append(bool(is_capacity_label_cycle(batch_index, descriptions.get(cycle_number, ""))))
-        cohort_audit["accepted_cycles"] += 1
 
     del mat, data, summary
     gc.collect()
@@ -388,8 +389,12 @@ def process_xjtu_file(path, curve_len=100):
         "nominal_capacity_ah": float(NOMINAL_CAPACITY_AH),
         "label_cycle_policy": "all cycles" if batch_index in (0, 1, 2) else "description contains test capacity",
         "reference_cycle_used": int(
-            min(all_cycle_features.keys(), key=lambda c: abs(c - REFERENCE_CYCLE))
+            min(all_cycle_features.keys(), key=lambda c: (abs(c - REFERENCE_CYCLE), c))
         ),
+        "reference_cycle": int(
+            min(all_cycle_features.keys(), key=lambda c: (abs(c - REFERENCE_CYCLE), c))
+        ),
+        "label_valid": torch.tensor(label_valid, dtype=torch.bool),
         "cycles": torch.tensor(cycles, dtype=torch.long),
         "stats": torch.tensor(np.asarray(stats, dtype=np.float32), dtype=torch.float32),
         "curves": torch.tensor(np.asarray(curves, dtype=np.float32), dtype=torch.float32),
@@ -492,8 +497,7 @@ def process_xjtu_csv_file(raw_csv_path, summary_csv_path=None, curve_len=100):
     label_cycles = []
 
     for cycle_number, cycle_df in _iter_cycle_frames_from_raw_csv(raw_csv_path):
-        if cycle_number not in discharge_cap:
-            continue
+        # A missing summary label does not remove the cycle from the inputs.
         desc_values = cycle_df["description"].dropna()
         if not desc_values.empty:
             desc = str(desc_values.iloc[0])
@@ -506,7 +510,7 @@ def process_xjtu_csv_file(raw_csv_path, summary_csv_path=None, curve_len=100):
             current=cycle_df["current_A"].to_numpy(dtype=np.float32),
             capacity=cycle_df["capacity_Ah"].to_numpy(dtype=np.float32),
             time_min=cycle_df["relative_time_min"].to_numpy(dtype=np.float32),
-            discharge_capacity_ah=discharge_cap[cycle_number],
+            discharge_capacity_ah=discharge_cap.get(cycle_number, float("nan")),
             curve_len=curve_len,
         )
         if extracted is not None:
@@ -522,6 +526,7 @@ def process_xjtu_csv_file(raw_csv_path, summary_csv_path=None, curve_len=100):
     stats = []
     curves = []
     soh = []
+    label_valid = []
     capacity_ah_values = []
     rows_voltage = []
     rows_current = []
@@ -535,10 +540,7 @@ def process_xjtu_csv_file(raw_csv_path, summary_csv_path=None, curve_len=100):
         "cycles_with_extractable_window": int(
             sum(cycle in all_cycle_features for cycle in label_cycles)
         ),
-        "rejected_nonfinite_soh": 0,
-        "rejected_soh_below_min": 0,
-        "rejected_soh_above_max": 0,
-        "accepted_cycles": 0,
+        **new_label_audit(),
     }
 
     for cycle_number in sorted(label_cycles):
@@ -556,16 +558,11 @@ def process_xjtu_csv_file(raw_csv_path, summary_csv_path=None, curve_len=100):
         ).astype(np.float32)
         stats17 = np.concatenate([item["stats16"], np.asarray([float(cycle_number)], dtype=np.float32)])
         capacity_ah = float(item["capacity_ah"])
-        soh_value = capacity_ah / NOMINAL_CAPACITY_AH
-        if not np.isfinite(soh_value):
-            cohort_audit["rejected_nonfinite_soh"] += 1
-            continue
-        if soh_value < MIN_VALID_SOH:
-            cohort_audit["rejected_soh_below_min"] += 1
-            continue
-        if soh_value > MAX_VALID_SOH:
-            cohort_audit["rejected_soh_above_max"] += 1
-            continue
+        soh_value, is_valid, audit_key = classify_soh_label(
+            capacity_ah, NOMINAL_CAPACITY_AH, MIN_VALID_SOH, MAX_VALID_SOH
+        )
+        cohort_audit[audit_key] += 1
+        cohort_audit["kept_input_cycles"] += 1
 
         desc = descriptions.get(cycle_number, summary_descriptions.get(cycle_number, ""))
         cycles.append(int(cycle_number))
@@ -573,11 +570,11 @@ def process_xjtu_csv_file(raw_csv_path, summary_csv_path=None, curve_len=100):
         curves.append(curve)
         capacity_ah_values.append(capacity_ah)
         soh.append(soh_value)
+        label_valid.append(bool(is_valid))
         rows_voltage.append(item["rows_voltage_window"])
         rows_current.append(item["rows_current_window"])
         desc_values.append(desc)
         is_capacity_test.append(bool(is_capacity_label_cycle(batch_index, desc)))
-        cohort_audit["accepted_cycles"] += 1
 
     gc.collect()
 
@@ -594,8 +591,12 @@ def process_xjtu_csv_file(raw_csv_path, summary_csv_path=None, curve_len=100):
         "nominal_capacity_ah": float(NOMINAL_CAPACITY_AH),
         "label_cycle_policy": "all cycles" if batch_index in (0, 1, 2) else "description contains test capacity",
         "reference_cycle_used": int(
-            min(all_cycle_features.keys(), key=lambda c: abs(c - REFERENCE_CYCLE))
+            min(all_cycle_features.keys(), key=lambda c: (abs(c - REFERENCE_CYCLE), c))
         ),
+        "reference_cycle": int(
+            min(all_cycle_features.keys(), key=lambda c: (abs(c - REFERENCE_CYCLE), c))
+        ),
+        "label_valid": torch.tensor(label_valid, dtype=torch.bool),
         "cycles": torch.tensor(cycles, dtype=torch.long),
         "stats": torch.tensor(np.asarray(stats, dtype=np.float32), dtype=torch.float32),
         "curves": torch.tensor(np.asarray(curves, dtype=np.float32), dtype=torch.float32),
@@ -656,7 +657,7 @@ def build_xjtu_cache(
         raw_root=raw_root,
         source_files=source_files,
         extractor="PASO.no_spline.XJTU",
-        extractor_version=2,
+        extractor_version=EXTRACTOR_VERSION,
         parameters={
             "input_format": source_format,
             "batch_index": int(batch_index),
@@ -666,6 +667,7 @@ def build_xjtu_cache(
             "voltage_window": [VOLTAGE_LOW, VOLTAGE_HIGH],
             "current_window_A": [CURRENT_LOW_A, CURRENT_HIGH_A],
             "reference_cycle": REFERENCE_CYCLE,
+            "label_policy": "mask",
         },
         hash_mode=cache_hash_mode,
     )
@@ -707,6 +709,7 @@ def build_xjtu_cache(
                 else "only cycles whose description contains test capacity"
             ),
             "max_batteries": max_batteries,
+            "label_policy": LABEL_POLICY,
         },
         "batteries": batteries,
         "skipped_files": skipped,
@@ -737,7 +740,8 @@ def default_cache_path(cache_dir, batch_index=0, curve_len=100, max_batteries=No
     source_suffix = ""
     if input_format in ("raw_csv_full", "csv_full", "csv"):
         source_suffix = "_rawcsv"
-    return cache_dir / "xjtu_curve_cache{}_batch{}_L{}{}.pt".format(
+    return cache_dir / "xjtu_curve_cache_v{}{}_batch{}_L{}{}.pt".format(
+        EXTRACTOR_VERSION,
         source_suffix,
         int(batch_index),
         int(curve_len),

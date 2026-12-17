@@ -9,14 +9,20 @@ import torch
 
 try:
     from utils.data_integrity import (
+        LABEL_POLICY,
         aggregate_cohort_audit,
         build_source_provenance,
+        classify_soh_label,
+        new_label_audit,
         validate_cache_provenance,
     )
 except ImportError:  # pragma: no cover - package-style imports
     from .data_integrity import (
+        LABEL_POLICY,
         aggregate_cohort_audit,
         build_source_provenance,
+        classify_soh_label,
+        new_label_audit,
         validate_cache_provenance,
     )
 
@@ -38,6 +44,8 @@ CURRENT_HIGH_MA = 500.0
 MIN_CHARGE_CURRENT_MA = 10.0
 MIN_VALID_SOH = 0.5
 MAX_VALID_SOH = 1.2
+REFERENCE_CYCLE = 10
+EXTRACTOR_VERSION = 3
 
 
 def _safe_array(values):
@@ -186,9 +194,11 @@ def extract_cycle_features(cycle_df, curve_len=100):
     if voltage_curve is None or capacity_curve is None:
         return None
 
+    # The discharge-capacity label never decides input eligibility; an invalid
+    # label is masked downstream (classify_soh_label), the curve is kept.
     capacity_ah = float(cycle_df["Q discharge/mA.h"].max() / 1000.0)
     if not np.isfinite(capacity_ah) or capacity_ah <= 0:
-        return None
+        capacity_ah = float("nan")
 
     return {
         "stats16": stats16,
@@ -225,25 +235,27 @@ def process_tju_file(path, curve_len=100):
         if extracted is not None:
             cycle_features[cycle_int] = extracted
 
-    reference = _resolve_reference(cycle_features, preferred_cycle=10)
-    if reference is None:
+    if not cycle_features:
         return None
+    reference_cycle = (
+        int(REFERENCE_CYCLE)
+        if REFERENCE_CYCLE in cycle_features
+        else int(min(cycle_features.keys(), key=lambda c: (abs(c - REFERENCE_CYCLE), c)))
+    )
+    reference = cycle_features[reference_cycle]
 
     cycles = []
     stats = []
     curves = []
     soh = []
+    label_valid = []
     capacity_ah_values = []
     rows_voltage = []
     rows_current = []
-    cohort_audit = {
-        "cycles_in_source": int(df["cycle number"].nunique()),
-        "cycles_with_extractable_window": int(len(cycle_features)),
-        "rejected_nonfinite_soh": 0,
-        "rejected_soh_below_min": 0,
-        "rejected_soh_above_max": 0,
-        "accepted_cycles": 0,
-    }
+    cohort_audit = new_label_audit(
+        cycles_in_source=int(df["cycle number"].nunique()),
+        cycles_with_extractable_window=int(len(cycle_features)),
+    )
     ref_v = reference["voltage_curve"]
     ref_q = reference["capacity_curve"]
 
@@ -260,25 +272,20 @@ def process_tju_file(path, curve_len=100):
         ).astype(np.float32)
         stats17 = np.concatenate([item["stats16"], np.asarray([float(cycle)], dtype=np.float32)])
         capacity_ah = float(item["capacity_ah"])
-        soh_value = capacity_ah / nominal_capacity_ah
-        if not np.isfinite(soh_value):
-            cohort_audit["rejected_nonfinite_soh"] += 1
-            continue
-        if soh_value < MIN_VALID_SOH:
-            cohort_audit["rejected_soh_below_min"] += 1
-            continue
-        if soh_value > MAX_VALID_SOH:
-            cohort_audit["rejected_soh_above_max"] += 1
-            continue
+        soh_value, is_valid, audit_key = classify_soh_label(
+            capacity_ah, nominal_capacity_ah, MIN_VALID_SOH, MAX_VALID_SOH
+        )
+        cohort_audit[audit_key] += 1
+        cohort_audit["kept_input_cycles"] += 1
 
         cycles.append(int(cycle))
         stats.append(stats17)
         curves.append(curve)
         capacity_ah_values.append(capacity_ah)
         soh.append(soh_value)
+        label_valid.append(bool(is_valid))
         rows_voltage.append(item["rows_voltage_window"])
         rows_current.append(item["rows_current_window"])
-        cohort_audit["accepted_cycles"] += 1
 
     if not cycles:
         return None
@@ -288,6 +295,8 @@ def process_tju_file(path, curve_len=100):
         "source_file": str(path),
         "batch_index": int(batch_index),
         "nominal_capacity_ah": float(nominal_capacity_ah),
+        "reference_cycle": int(reference_cycle),
+        "label_valid": torch.tensor(label_valid, dtype=torch.bool),
         "cycles": torch.tensor(cycles, dtype=torch.long),
         "stats": torch.tensor(np.asarray(stats, dtype=np.float32), dtype=torch.float32),
         "curves": torch.tensor(np.asarray(curves, dtype=np.float32), dtype=torch.float32),
@@ -328,12 +337,14 @@ def build_tju_cache(
         raw_root=raw_root,
         source_files=files,
         extractor="PASO.no_spline.TJU",
-        extractor_version=2,
+        extractor_version=EXTRACTOR_VERSION,
         parameters={
             "batch_index": int(batch_index),
             "curve_len": int(curve_len),
             "max_batteries": max_batteries,
             "valid_soh_range": [MIN_VALID_SOH, MAX_VALID_SOH],
+            "label_policy": "mask",
+            "reference_cycle": REFERENCE_CYCLE,
             "voltage_window": [VOLTAGE_LOW, VOLTAGE_HIGH],
             "current_window_mA": [CURRENT_LOW_MA, CURRENT_HIGH_MA],
         },
@@ -368,6 +379,7 @@ def build_tju_cache(
             "voltage_window": [VOLTAGE_LOW, VOLTAGE_HIGH],
             "current_window_mA": [CURRENT_LOW_MA, CURRENT_HIGH_MA],
             "max_batteries": max_batteries,
+            "label_policy": LABEL_POLICY,
         },
         "batteries": batteries,
         "skipped_files": skipped,
@@ -394,7 +406,9 @@ def default_cache_path(cache_dir, batch_index=0, curve_len=100, max_batteries=No
     suffix = ""
     if max_batteries is not None:
         suffix = "_debug{}".format(int(max_batteries))
-    return cache_dir / "tju_curve_cache_batch{}_L{}{}.pt".format(int(batch_index), int(curve_len), suffix)
+    return cache_dir / "tju_curve_cache_v{}_batch{}_L{}{}.pt".format(
+        EXTRACTOR_VERSION, int(batch_index), int(curve_len), suffix
+    )
 
 
 def main():

@@ -1,8 +1,32 @@
 # PASO: source code and archived paper experiments
 
-This release contains the unchanged PASO no-spline implementation and archived
-experiments for MIT, TJU, and XJTU. It was assembled by copying existing files;
-training, inference, evaluation, and figure generation were not rerun.
+This repository contains the PASO implementation and the archived experiments of
+the originally submitted manuscript for MIT, TJU, and XJTU.
+
+## Revised code and archived runs
+
+`PASO_no_spline/` holds the code used for the revised manuscript. The executable
+code is identical to the version that produced all revision runs; only headings in
+`REVISION_CHANGES.md` and one comment in the test file were edited afterwards. The
+source fingerprint stored in the revision runs (`28ce6fc990d4...`) covers these two
+files as well and therefore differs from a fingerprint computed on this tree. The
+model architecture, objective, and hyperparameters are the same as in the submitted
+version. The
+changes concern the data pipeline and the evaluation settings and are described in
+`PASO_no_spline/REVISION_CHANGES.md`:
+
+- MIT continuation records are merged, so partitions are disjoint by physical cell
+  (140 records, 135 cells);
+- SOH labels never remove a cycle from the input history;
+- leave-one-protocol-out training is available, and joint and leave-one-family-out
+  training can be restricted to chosen dataset families.
+
+`result_paso_new/`, `PASO_new_paper/`, `COPY_MANIFEST.csv`, and
+`VALIDATION_REPORT.json` belong to the **original submission** (commit `f4ffbd2`).
+They were not produced by the revised code, and the source hashes in the manifest
+refer to that commit. To reproduce those archived runs, check out `f4ffbd2`.
+The outputs of the revision runs are not included here; they are available from the
+corresponding author upon reasonable request.
 
 ## Contents
 

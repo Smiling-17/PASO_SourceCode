@@ -67,10 +67,24 @@ def parse_args():
     parser = argparse.ArgumentParser(
         "PASO-SOH: Protocol-Adaptive State Observer research pipeline"
     )
-    parser.add_argument("--experiment", choices=["single", "joint", "lodo"], default="single")
+    parser.add_argument(
+        "--experiment", choices=["single", "joint", "lodo", "lopo"], default="single"
+    )
     parser.add_argument("--dataset", choices=list(DATASET_NAMES), default="HUST")
     parser.add_argument("--batch", type=int, default=0)
     parser.add_argument("--holdout_dataset", choices=list(DATASET_NAMES), default=None)
+    parser.add_argument(
+        "--holdout_batch",
+        type=int,
+        default=None,
+        help="LOPO: protocol batch of --dataset held out as the unseen target.",
+    )
+    parser.add_argument(
+        "--families",
+        type=str,
+        default=None,
+        help="Comma-separated dataset families for joint/LODO runs, e.g. MIT,TJU,XJTU.",
+    )
     parser.add_argument("--size", type=str.upper, choices=list(PASO_SIZES), default="M")
     parser.add_argument("--variant", choices=list(PASO_VARIANTS), default="full")
     parser.add_argument("--hust_root", type=str, default="Dataset/HUST")
@@ -142,7 +156,49 @@ def parse_args():
     parser.add_argument("--no_amp", action="store_true")
     parser.add_argument("--single_gpu", action="store_true")
     parser.add_argument("--non_deterministic", action="store_true")
-    return parser.parse_args()
+    # Run infrastructure only: these never change the model, data or objective
+    # and are excluded from the run signature.
+    parser.add_argument(
+        "--resume",
+        action="store_true",
+        help="Continue an existing run directory from its checkpoint_last.pth.",
+    )
+    parser.add_argument(
+        "--resume_from",
+        type=str,
+        default=None,
+        help="Directory of a suspended run (e.g. a previous Kaggle session output) to copy and continue.",
+    )
+    parser.add_argument(
+        "--max_train_minutes",
+        type=float,
+        default=0.0,
+        help="Wall-clock budget for this process; 0 disables. The run is suspended cleanly before it.",
+    )
+    parser.add_argument(
+        "--final_reserve_minutes",
+        type=float,
+        default=20.0,
+        help="Time kept free at the end of the budget for final evaluation and artifacts.",
+    )
+    args = parser.parse_args()
+    args.families = (
+        ",".join(sorted({item.strip().upper() for item in args.families.split(",") if item.strip()}))
+        if args.families
+        else None
+    )
+    return args
+
+
+INFRASTRUCTURE_ARGS = {
+    "output_dir",
+    "cache_dir",
+    "overwrite_run",
+    "resume",
+    "resume_from",
+    "max_train_minutes",
+    "final_reserve_minutes",
+}
 
 
 def seed_everything(seed, deterministic=True):
@@ -155,8 +211,12 @@ def seed_everything(seed, deterministic=True):
 
 
 def run_signature(args):
-    excluded = {"output_dir", "cache_dir", "overwrite_run"}
-    payload = {key: value for key, value in vars(args).items() if key not in excluded}
+    payload = {key: value for key, value in vars(args).items() if key not in INFRASTRUCTURE_ARGS}
+    # Defaults of options added for the revision are dropped so that unchanged
+    # single-domain configurations keep comparable signatures.
+    for key in ("holdout_batch", "families"):
+        if payload.get(key) is None:
+            payload.pop(key, None)
     payload["source_sha256"] = source_fingerprint()["digest"]
     payload["integrity_schema_version"] = INTEGRITY_SCHEMA_VERSION
     payload["evaluation_schema_version"] = EVALUATION_SCHEMA_VERSION
@@ -172,9 +232,19 @@ def run_directory(args):
         domain = args.dataset if args.dataset in ("HUST", "MIT") else "{}_batch{}".format(args.dataset, args.batch)
         prefix = root / "single" / domain / size_name / method
     elif args.experiment == "joint":
-        prefix = root / "joint" / size_name / method
+        scope = "families_{}".format(args.families.replace(",", "-")) if args.families else "all"
+        prefix = root / "joint" / scope / size_name / method
     elif args.experiment == "lodo":
-        prefix = root / "lodo" / "holdout_{}".format(args.holdout_dataset) / size_name / method
+        scope = "families_{}".format(args.families.replace(",", "-")) if args.families else "all"
+        prefix = root / "lodo" / scope / "holdout_{}".format(args.holdout_dataset) / size_name / method
+    elif args.experiment == "lopo":
+        prefix = (
+            root
+            / "lopo"
+            / "{}_holdout_batch{}".format(args.dataset, args.holdout_batch)
+            / size_name
+            / method
+        )
     return (
         prefix
         / "split_{}_{}".format(args.split_mode, args.split_seed)
@@ -189,6 +259,22 @@ def prepare_run_directory(args):
     path = run_directory(args).expanduser().resolve()
     if root != path and root not in path.parents:
         raise ValueError("Run directory escaped output root: {}".format(path))
+    if args.resume_from:
+        source = Path(args.resume_from).expanduser().resolve(strict=True)
+        if not (source / CHECKPOINT_LAST).exists():
+            raise FileNotFoundError("No {} in {}".format(CHECKPOINT_LAST, source))
+        if path.exists():
+            if not args.overwrite_run:
+                raise FileExistsError(
+                    "Run directory already exists: {}. Use --resume to continue it in place.".format(path)
+                )
+            shutil.rmtree(path)
+        shutil.copytree(source, path)
+        ACTIVE_RUN_DIR = path
+        return path, True
+    if args.resume and path.exists() and (path / CHECKPOINT_LAST).exists():
+        ACTIVE_RUN_DIR = path
+        return path, True
     if path.exists():
         if not args.overwrite_run:
             raise FileExistsError(
@@ -198,7 +284,67 @@ def prepare_run_directory(args):
         shutil.rmtree(path)
     path.mkdir(parents=True, exist_ok=False)
     ACTIVE_RUN_DIR = path
-    return path
+    return path, False
+
+
+CHECKPOINT_LAST = "checkpoint_last.pth"
+
+
+def _train_sampler_generators(loader):
+    generators = {}
+    sampler = getattr(loader, "sampler", None)
+    if getattr(sampler, "generator", None) is not None:
+        generators["sampler"] = sampler.generator
+    if getattr(loader, "generator", None) is not None:
+        generators["loader"] = loader.generator
+    return generators
+
+
+def save_resume_checkpoint(path, state, model, optimizer, scheduler, scaler, train_loader):
+    payload = dict(state)
+    payload.update(
+        {
+            "model_state_dict": unwrap_model(model).state_dict(),
+            "optimizer_state_dict": optimizer.state_dict(),
+            "scheduler_state_dict": scheduler.state_dict(),
+            "scaler_state_dict": scaler.state_dict(),
+            "rng_state": {
+                "python": random.getstate(),
+                "numpy": np.random.get_state(),
+                "torch": torch.get_rng_state(),
+                "cuda": torch.cuda.get_rng_state_all() if torch.cuda.is_available() else [],
+            },
+            "generator_states": {
+                name: generator.get_state()
+                for name, generator in _train_sampler_generators(train_loader).items()
+            },
+        }
+    )
+    temporary = Path(path).with_suffix(".tmp")
+    torch.save(payload, temporary)
+    temporary.replace(path)
+
+
+def load_resume_checkpoint(path, model, optimizer, scheduler, scaler, train_loader, device):
+    try:
+        payload = torch.load(path, map_location=device, weights_only=False)
+    except TypeError:  # pragma: no cover - older torch
+        payload = torch.load(path, map_location=device)
+    unwrap_model(model).load_state_dict(payload["model_state_dict"])
+    optimizer.load_state_dict(payload["optimizer_state_dict"])
+    scheduler.load_state_dict(payload["scheduler_state_dict"])
+    scaler.load_state_dict(payload["scaler_state_dict"])
+    rng = payload["rng_state"]
+    random.setstate(rng["python"])
+    np.random.set_state(rng["numpy"])
+    torch.set_rng_state(rng["torch"].cpu())
+    if torch.cuda.is_available() and rng.get("cuda"):
+        torch.cuda.set_rng_state_all([state.cpu() for state in rng["cuda"]])
+    generators = _train_sampler_generators(train_loader)
+    for name, state in payload.get("generator_states", {}).items():
+        if name in generators:
+            generators[name].set_state(state.cpu())
+    return payload
 
 
 def log_message(message, path):
@@ -440,7 +586,7 @@ def save_prediction_artifacts(rows, run_dir, variance_scales):
 def selection_metric_name(args):
     if args.selection_metric != "auto":
         return args.selection_metric
-    return "macro_domain_RMSE" if args.experiment in ("joint", "lodo") else "RMSE"
+    return "macro_domain_RMSE" if args.experiment in ("joint", "lodo", "lopo") else "RMSE"
 
 
 def save_history_csv(history, path):
@@ -558,6 +704,7 @@ def build_complexity_report(args, trained_state, raw_sample):
 
 
 def main():
+    process_start = time.time()
     args = parse_args()
     if args.dataset == "TJU" and not 0 <= args.batch <= 2:
         raise ValueError("TJU batch must be in [0,2].")
@@ -565,6 +712,12 @@ def main():
         raise ValueError("XJTU batch must be in [0,5].")
     if args.experiment == "lodo" and args.holdout_dataset is None:
         raise ValueError("LODO requires --holdout_dataset.")
+    if args.experiment == "lopo":
+        limits = {"TJU": 2, "XJTU": 5}
+        if args.dataset not in limits or args.holdout_batch is None:
+            raise ValueError("LOPO requires --dataset TJU|XJTU and --holdout_batch.")
+        if not 0 <= args.holdout_batch <= limits[args.dataset]:
+            raise ValueError("--holdout_batch out of range for {}.".format(args.dataset))
     if not 0.0 <= args.beta_nll <= 1.0:
         raise ValueError("--beta_nll must be in [0,1].")
     if args.gate_warmup_epochs < 0:
@@ -584,8 +737,10 @@ def main():
         args.bootstrap_samples = min(args.bootstrap_samples, 100)
 
     seed_everything(args.seed, deterministic=not args.non_deterministic)
-    run_dir = prepare_run_directory(args)
+    run_dir, resuming = prepare_run_directory(args)
     log_path = run_dir / "train_log.txt"
+    if resuming:
+        log_message("Resuming run from {}".format(run_dir / CHECKPOINT_LAST), log_path)
     (run_dir / "run_status.json").write_text(
         json.dumps(
             {
@@ -643,6 +798,8 @@ def main():
         soh_bin_width=args.soh_bin_width,
         cache_hash_mode=args.cache_hash_mode,
         paper_split_manifest=args.paper_split_manifest,
+        families=args.families.split(",") if args.families else None,
+        holdout_batch=args.holdout_batch,
     )
     data_preparation_time_sec = timer_elapsed(data_start)
     save_paso_data_artifacts(run_dir, normalizer, manifest)
@@ -734,14 +891,55 @@ def main():
     best_rmse = float("inf")
     best_epoch = 0
     stale = 0
+    start_epoch = 1
+    previous_training_time = 0.0
+    training_finished = False
     memory_usage = {
         "hardware": hardware,
         "after_model_setup": memory_snapshot("after_model_setup"),
     }
+    if resuming:
+        state = load_resume_checkpoint(
+            run_dir / CHECKPOINT_LAST, model, optimizer, scheduler, scaler, loaders["train"], device
+        )
+        if state.get("run_signature") != run_signature(args):
+            raise ValueError(
+                "Checkpoint run signature {} does not match this configuration {}.".format(
+                    state.get("run_signature"), run_signature(args)
+                )
+            )
+        history = list(state["history"])
+        best_rmse = float(state["best_rmse"])
+        best_epoch = int(state["best_epoch"])
+        stale = int(state["stale"])
+        start_epoch = int(state["epoch"]) + 1
+        previous_training_time = float(state.get("training_time_sec", 0.0))
+        training_finished = bool(state.get("training_finished", False))
+        log_message(
+            "Resumed after epoch {} (best epoch {}, stale {}).".format(
+                state["epoch"], best_epoch, stale
+            ),
+            log_path,
+        )
 
+    def resume_state(epoch, finished):
+        return {
+            "epoch": int(epoch),
+            "history": history,
+            "best_rmse": float(best_rmse),
+            "best_epoch": int(best_epoch),
+            "stale": int(stale),
+            "training_finished": bool(finished),
+            "training_time_sec": previous_training_time + timer_elapsed(training_start),
+            "run_signature": run_signature(args),
+        }
+
+    budget_sec = float(args.max_train_minutes) * 60.0
+    reserve_sec = float(args.final_reserve_minutes) * 60.0
     reset_peak_memory_stats()
     training_start = timer_start()
-    for epoch in range(1, args.epochs + 1):
+    epoch_range = range(start_epoch, args.epochs + 1) if not training_finished else range(0)
+    for epoch in epoch_range:
         epoch_start = timer_start()
         losses = train_one_epoch(
             args,
@@ -813,11 +1011,46 @@ def main():
             )
         else:
             stale += 1
+        stop_now = stale >= args.early_stop or epoch == args.epochs
+        save_resume_checkpoint(
+            run_dir / CHECKPOINT_LAST,
+            resume_state(epoch, stop_now),
+            model,
+            optimizer,
+            scheduler,
+            scaler,
+            loaders["train"],
+        )
         if stale >= args.early_stop:
             log_message("Early stopping at epoch {}".format(epoch), log_path)
             break
+        if budget_sec > 0 and not stop_now:
+            elapsed = time.time() - process_start
+            epoch_cost = train_epoch_time + valid_time
+            if elapsed + 1.5 * epoch_cost + reserve_sec > budget_sec:
+                log_message(
+                    "Time budget reached after epoch {} ({:.1f} min elapsed); run suspended. "
+                    "Continue with --resume or --resume_from.".format(epoch, elapsed / 60.0),
+                    log_path,
+                )
+                (run_dir / "run_status.json").write_text(
+                    json.dumps(
+                        {
+                            "status": "suspended",
+                            "integrity_schema_version": INTEGRITY_SCHEMA_VERSION,
+                            "evaluation_schema_version": EVALUATION_SCHEMA_VERSION,
+                            "run_signature": run_signature(args),
+                            "last_completed_epoch": int(epoch),
+                            "best_epoch": int(best_epoch),
+                            "stale": int(stale),
+                        },
+                        indent=2,
+                    ),
+                    encoding="utf-8",
+                )
+                return
 
-    training_time_sec = timer_elapsed(training_start)
+    training_time_sec = previous_training_time + timer_elapsed(training_start)
     memory_usage["training"] = memory_snapshot("training")
     try:
         checkpoint = torch.load(run_dir / "model_best.pth", map_location=device, weights_only=False)
