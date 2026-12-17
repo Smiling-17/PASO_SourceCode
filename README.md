@@ -6,7 +6,7 @@ the originally submitted manuscript for MIT, TJU, and XJTU.
 ## Revised code and archived runs
 
 `PASO_no_spline/` holds the code used for the revised manuscript. The executable
-code is identical to the version that produced all revision runs; only headings in
+code is identical to the version that produced all revision runs; only notes in
 `REVISION_CHANGES.md` and one comment in the test file were edited afterwards. The
 source fingerprint stored in the revision runs (`28ce6fc990d4...`) covers these two
 files as well and therefore differs from a fingerprint computed on this tree. The
